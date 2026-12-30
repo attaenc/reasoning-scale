@@ -1,0 +1,40 @@
+# Private configuration, workspace data and credentials
+.env
+.env.*
+!.env.example
+.codex/
+.local/
+*.pem
+*.key
+*.pfx
+*.sqlite*
+project-catalog.json
+PopupProfile/
+
+# Editors, test output and dependency caches
+.idea/
+.vscode/
+.vs/
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.bak
+.*.png
+coverage/
+test-results/
+playwright-report/
+
+# Only the portable builds and documentation assets are distributed in Git.
+/dist/*
+!/dist/原生状态条.png
+!/dist/本地即时答案.png
+!/dist/浮窗预览.png
+!/dist/低开销推理提示词.txt
+!/dist/推理刻度-原生助手.exe
+!/dist/推理刻度-Codex自动版.exe
+!/dist/推理刻度.exe
+!/dist/推理刻度.html

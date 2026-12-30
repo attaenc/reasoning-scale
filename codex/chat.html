@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>推理刻度 · Codex 自动版</title>
+  <link rel="stylesheet" href="/chat.css">
+  <link rel="stylesheet" href="/projects.css">
+  <link rel="icon" href="/logo.svg">
+  <script src="/projects.js" defer></script>
+  <script src="/chat.js" defer></script>
+</head>
+<body class="choosing">
+  <section id="chooser" aria-labelledby="projectHeading">
+    <div class="project-nav">
+      <div class="project-width">
+        <div class="brand"><img src="/logo.svg" width="32" alt="">推理刻度<small>Codex 自动版</small></div>
+        <div class="project-tools">
+          <button id="backChat" hidden><i data-symbol="back"></i>返回对话</button>
+          <button id="projectHelp"><i data-symbol="help"></i>项目来源</button>
+        </div>
+      </div>
+    </div>
+    <div class="project-width project-main">
+      <div class="project-heading">
+        <div>
+          <h1 id="projectHeading">选择项目</h1>
+          <p>选择一个本地项目，开始与 Codex 对话。</p>
+        </div>
+        <button class="outline" id="refreshProjects"><i data-symbol="refresh"></i>刷新列表</button>
+      </div>
+      <div class="project-toolbar">
+        <div id="filters" role="group" aria-label="筛选项目">
+          <button data-kind="all" aria-pressed="true">全部项目<span id="countProjects"></span></button>
+          <button data-kind="recent" aria-pressed="false"><i data-symbol="clock"></i>最近使用</button>
+          <button data-kind="pinned" aria-pressed="false"><i data-symbol="pin"></i>已置顶</button>
+        </div>
+        <label class="project-search"><i data-symbol="search"></i>
+          <input type="search" id="searchProjects" maxlength="160" autocomplete="off" placeholder="搜索项目名称或路径" aria-label="搜索项目名称或路径">
+        </label>
+      </div>
+      <p role="status" id="projectStatus">正在加载本地项目…</p>
+      <div id="projectGrid" aria-label="本地项目"></div>
+      <button id="addProject" hidden><span><i data-symbol="plus"></i></span><b>添加项目</b><small>选择其他本地文件夹</small></button>
+    </div>
+  </section>
+  <aside id="sidebar">
+    <div class="brand"><img src="/logo.svg" width="32" alt="">推理刻度<small>Codex 自动版</small></div>
+    <button class="outline" id="new" disabled><span class="plus">＋</span>新建对话</button>
+    <div class="group">
+      <div class="switch-row"><h2>当前项目</h2><button id="switchProject" disabled><i data-symbol="switch"></i>切换项目</button></div>
+      <strong id="project">正在连接…</strong>
+      <div class="meta" id="summary"></div>
+    </div>
+    <div class="group">
+      <h2>本轮推理</h2>
+      <div class="recommend"><b id="effort">自动</b><span id="code">AUTO</span></div>
+      <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="meta" id="note">发送前根据问题和项目重新选档。</p>
+    </div>
+    <div class="group pref">
+      <label for="priority">选档偏好</label>
+      <select id="priority"><option value="balanced">均衡</option><option value="speed">速度优先</option><option value="quality">质量优先</option></select>
+      <label for="access">项目文件权限</label>
+      <select id="access" disabled><option value="read-only">只读</option><option value="workspace-write">可修改工作区</option></select>
+      <p class="meta" id="accessNote">首次发送前可切换权限。</p>
+    </div>
+    <button id="guide">ⓘ　使用说明与隐私</button>
+  </aside>
+  <main>
+    <header>
+      <button id="menu" aria-label="项目和设置">☰</button>
+      <b id="model">Codex</b>
+      <span id="connection" role="status">连接中</span>
+    </header>
+    <div id="scroller">
+      <div id="welcome" class="wrap">
+        <div class="badge"><img width="48" src="/logo.svg" alt=""></div>
+        <h1>把任务交给 Codex</h1>
+        <p>每轮自动选择推理强度，追问时保留对话上下文。</p>
+        <div id="samples">
+          <button><b>理解项目</b>概括项目结构，指出主要入口和启动方法。</button>
+          <button><b>排查故障</b>排查订单服务和支付回调之间偶发的重复扣款，说明需要的日志和验证步骤。</button>
+          <button><b>规划改动</b>分析当前项目的测试覆盖情况，按优先级列出三项建议。</button>
+          <button><b>校对文字</b>将“请先保存文件再退出”翻译成自然的英文。</button>
+        </div>
+        <div id="errorBox" hidden><p id="error"></p><button id="retry" class="outline">重新连接</button></div>
+      </div>
+      <div class="wrap" id="chat"></div>
+    </div>
+    <div class="wrap console">
+      <div id="approval" hidden>
+        <b>需要你确认本次操作</b>
+        <pre id="request"></pre>
+        <button id="deny" class="outline">拒绝</button>
+        <button id="accept" class="primary">仅允许这一次</button>
+      </div>
+      <div id="activity" role="status" hidden></div>
+      <div class="box">
+        <textarea id="input" maxlength="24000" placeholder="向 Codex 提问，或描述要完成的任务…" aria-label="发送给 Codex 的任务" rows="3"></textarea>
+        <div class="bottom">
+          <select id="override" aria-label="本轮推理强度"><option value="auto">自动选档</option></select>
+          <span id="hint"></span>
+          <button id="send" class="primary" disabled>发送 ↑</button>
+          <button id="stop" class="outline" hidden>■　停止</button>
+        </div>
+      </div>
+      <footer>Enter 发送，Shift + Enter 换行。发送后由已登录的 Codex 处理并计入用量。</footer>
+    </div>
+  </main>
+  <dialog id="dialog" aria-labelledby="heading">
+    <h2 id="heading"></h2><div id="details"></div>
+    <div class="actions"><button id="dismiss" class="outline">关闭</button><button id="confirm" class="primary" hidden>新建对话</button></div>
+  </dialog>
+  <dialog id="switchDialog" aria-labelledby="switchHeading">
+    <h2 id="switchHeading">切换项目</h2>
+    <p id="switchDescription"></p>
+    <div class="actions"><button id="cancelSwitch" class="outline">取消</button><button id="openSwitch" class="primary">切换项目</button></div>
+  </dialog>
+  <div id="notice" role="alert" hidden></div>
+</body>
+</html>

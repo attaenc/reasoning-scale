@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087d67">
+  <title>推理刻度 · 推理强度评估</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CiAgPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTEiIGZpbGw9IiMwODdjNjciLz4KICA8cGF0aCBkPSJNOCAyN2wzLTkiIHN0cm9rZT0iIzk0ZTVjOSIgc3Ryb2tlLXdpZHRoPSI0LjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xNiAyN2w1LTE1IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjQuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTI0IDI3bDYtMTgiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNC4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==">
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #172c30;
+  --tone: #526467;
+  --muted: #6d7d80;
+  --border: #e1e8e7;
+  --line: #e9eeed;
+  --mint: #e8f7f1;
+  --accent: #087d66;
+  --focus: #069475;
+  --pad: clamp(22px, 2.1vw, 32px);
+  --shadow: 0 2px 4px rgba(26,57,51,.025), 0 5px 14px rgba(26,57,51,.025);
+  font: 15px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--ink);
+  background: #f5f8f8;
+}
+* { box-sizing: border-box; }
+body, p, h1, h2, h3, ul { margin: 0; }
+body { min-width: 320px; }
+button, textarea { color: inherit; font: inherit; }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s;
+}
+button:hover { color: var(--accent); }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible { outline: 3px solid #57cbb4; outline-offset: 3px; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button svg, h2 svg, .scan-status > svg { width: 18px; height: 18px; flex: none; }
+[hidden] { display: none !important; }
+::selection { background: #c9f2e4; color: #133e36; }
+.wrap { width: min(1120px, 91%); margin-inline: auto; }
+.site-header { background: #fff; border-bottom: 1px solid var(--border); }
+.header-content, .header-tools, .brand, .intro, .card-head, .tabs, .field-top, .text-bottom, .scan-status, .metric-title, .legend, .dialog-top, .dialog-buttons, .advice-top, h2 { display: flex; align-items: center; }
+.header-content { height: 70px; justify-content: space-between; }
+.brand { font-size: 21px; font-weight: 700; gap: 11px; letter-spacing: .4px; }
+.header-tools { gap: 26px; }
+.header-tools button { font-size: 14px; color: #405357; height: 36px; }
+.header-tools button:hover, #clearButton:hover, #exampleButton:hover, .subtle:hover, .icon-button:hover { color: var(--accent); }
+.header-tools .local { gap: 6px; font-size: 13px; color: var(--accent); }
+.separator { width: 1px; height: 18px; background: var(--border); }
+.intro { margin: 36px 0 25px; justify-content: space-between; gap: 12px; }
+h1 { font-size: 30px; line-height: 1.4; letter-spacing: .35px; font-weight: 700; }
+.intro p { margin-top: 6px; color: var(--muted); font-size: 14px; }
+.secondary, .primary {
+  height: 40px;
+  padding-inline: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 9px;
+}
+.secondary { border: 1px solid #d9e3e1; color: #2a4143; background: #fff; box-shadow: 0 1px 3px rgba(22, 42, 42, .04); }
+.secondary:hover { border-color: #79b7a9; background-color: #f8fffc; }
+.primary { background: var(--accent); color: white; }
+.primary:hover:not(:disabled) { background: #076c59; color: white; }
+.columns { display: grid; grid-template-columns: minmax(0,1.18fr) minmax(0,1fr); gap: 22px; align-items: stretch; }
+.card { background: white; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+.card-head { padding: 0 var(--pad); height: 68px; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.tabs { height: 100%; gap: 28px; }
+.tabs button { position: relative; height: 100%; color: #6c7a7e; font-size: 16px; font-weight: 500; border-radius: 1px; }
+.tabs button svg { width: 19px; height: 19px; }
+.tabs button[aria-pressed=true], .tabs button:hover { color: var(--accent); }
+.tabs button[aria-pressed=true] { font-weight: 600; }
+.tabs button[aria-pressed=true]::after { content:''; position: absolute; background: var(--accent); width: 100%; height: 3px; left: 0; bottom: -1px; border-radius: 3px 3px 0 0; }
+.menu-wrap { position: relative; }
+#exampleButton, .subtle, #clearButton { font-size: 13px; gap: 6px; color: var(--muted); height: 30px; }
+#exampleButton svg, .subtle svg { width: 16px; height: 16px; }
+#exampleButton svg:last-child { width: 14px; }
+#exampleButton[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.menu { position: absolute; z-index: 5; top: calc(100% + 7px); right: -8px; padding: 6px; background: white; box-shadow: 0 8px 32px #153c341c; border-radius: 12px; border: 1px solid var(--border); }
+.menu button { display: flex; justify-content: flex-start; gap: 12px; font-size: 14px; padding: 10px 16px; width: 100%; }
+.menu svg { color: var(--accent); }
+.menu button:hover, .history-item:hover { background-color: #eff8f5; }
+.input-card, .result-card { display: flex; flex-direction: column; }
+.input-body { padding: 24px var(--pad) var(--pad); flex: 1; display: flex; flex-direction: column; gap: 24px; }
+.task-group { flex: 1; display: flex; flex-direction: column; }
+.field-top { justify-content: space-between; height: 23px; margin-bottom: 11px; font-weight: 600; }
+.field-top small { font-size: 12px; font-weight: 400; color: #79888b; padding-left: 10px; }
+#clearButton { font-weight: 400; gap: 5px; }
+#clearButton svg { width: 15px; height: 15px; }
+.textarea-wrap { border: 1px solid #d8e1e0; background-color: #fdfefe; border-radius: 11px; transition: box-shadow .16s, border-color .16s; flex: 1; display: flex; flex-direction: column; }
+.textarea-wrap:focus-within { box-shadow: 0 0 0 3px #03987715; border-color: #45a48e; }
+textarea { background: transparent; outline: none; border: none; padding: 14px 16px 4px; line-height: 1.9; display: block; width: 100%; resize: none; min-height: 129px; flex: 1; font-size: 15px; }
+textarea::placeholder { color: #92a09f; }
+.text-bottom { padding: 6px 14px 12px; justify-content: space-between; gap: 10px; min-height: 40px; font-size: 12px; color: #82908f; font-variant-numeric: tabular-nums; }
+#sampleNote { font-size: 12px; color: #627876; background: #f0f4f4; line-height: 22px; border-radius: 5px; padding-inline: 7px; }
+#sampleNote:empty { visibility: hidden; }
+#fieldError { margin-top: 8px; font-size: 13px; color: #ae4421; }
+#projectSection { margin-top: 12px; }
+#chooseFolder, .scan-status { width: 100%; justify-content: flex-start; text-align: left; font-size: 14px; padding: 10px 14px; border-radius: 10px; gap: 10px; color: var(--accent); background: #f5fbf9; border: 1px dashed #9ccabd; }
+#chooseFolder:hover { background: #edf9f4; border-color: var(--focus); }
+#chooseFolder small { padding-left: 8px; color: var(--muted); white-space: normal; }
+#chooseFolder > svg, .scan-status > svg { width: 20px; height: 20px; }
+.scan-status { border: 1px solid #cdece1; }
+.scan-status div { min-width: 0; overflow-wrap: anywhere; }
+.scan-status p { font-size: 12px; color: var(--tone); }
+#removeFolder { margin-left: auto; }
+.chips { display: flex; gap: 9px; flex-wrap: wrap; }
+.chips button { font-size: 14px; height: 37px; padding: 0 12px; border-radius: 8px; gap: 6px; color: #45585b; border: 1px solid #dce4e3; }
+.chips svg { width: 16px; height: 16px; color: #728184; }
+.chips button:hover, .chips button[aria-pressed=true] { border-color: #69baaa; color: var(--accent); }
+.chips button[aria-pressed=true] { background: #eaf8f2; }
+.chips button[aria-pressed=true] svg { color: var(--accent); }
+.segmented { display: flex; gap: 4px; background: #f1f5f5; border-radius: 10px; padding: 4px; }
+.segmented button { border: 1px solid transparent; width: 33.33%; height: 37px; font-size: 14px; color: var(--tone); gap: 7px; }
+.segmented button:hover { color: var(--accent); }
+.segmented button[aria-pressed=true] { color: var(--accent); background: #fff; border-color: #e2eae8; box-shadow: 0 1px 4px #1c443a12; font-weight: 600; }
+.segmented svg { width: 17px; height: 17px; }
+.run { width: 100%; font-size: 16px; height: 49px; font-weight: 600; position: relative; box-shadow: 0 2px 4px #087d6615; margin-top: 4px; border-radius: 10px; }
+.run svg { width: 21px; height: 21px; }
+kbd { position: absolute; right: 16px; border: 1px solid #ffffff40; color: #def7ef; background: #ffffff0d; height: 22px; line-height: 20px; font-size: 12px; padding: 0 6px; font-family: inherit; font-weight: 400; border-radius: 5px; }
+h2 { gap: 9px; font-size: 17px; line-height: 26px; font-weight: 650; }
+h2 svg { width: 20px; height: 20px; color: var(--accent); }
+.subtle { gap: 2px; }
+.result-inner { flex: 1; display: flex; flex-direction: column; padding: 0 var(--pad) var(--pad); }
+.gauge-block { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: center; padding: 21px 0 23px; }
+.dial { width: min(310px, 90%); position: relative; }
+#meter { width: 100%; height: auto; overflow: visible; display: block; }
+.dial-text { position: absolute; width: 100%; text-align: center; bottom: 3.5%; display: flex; flex-direction: column; align-items: center; }
+#levelName { font-size: 40px; line-height: 1.25; font-weight: 700; color: #0a725e; letter-spacing: 1px; }
+#levelCode { font-size: 12px; line-height: 18px; color: var(--muted); letter-spacing: 2px; font-weight: 600; margin-top: 6px; }
+#knob { transform-origin: 160px 159px; transition: transform .54s cubic-bezier(.18,.77,.2,1); }
+.legend { gap: clamp(14px,1.7vw,25px); justify-content: center; margin-top: 14px; }
+.legend span { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.legend span.selected { color: #0b755f; font-weight: 700; }
+.legend b { width: 9px; height: 9px; border-radius: 3px; }
+.headline { margin-top: 17px; font-size: 14px; color: var(--tone); text-align: center; line-height: 1.7; }
+.metrics { padding-top: 21px; border-top: 1px solid var(--line); }
+.metric-title { gap: 5px; margin-bottom: 13px; }
+h3 { font-weight: 600; font-size: 15px; }
+.icon-button { width: 24px; height: 24px; color: #849392; }
+.icon-button svg { height: 16px; width: 16px; }
+#dimensions { display: grid; gap: 11px; }
+.dimension { display: grid; grid-template-columns: 76px 1fr 42px; gap: 13px; align-items: center; font-size: 14px; color: var(--tone); }
+.dimension > span:last-child { color: #30474a; text-align: right; font-size: 13px; font-weight: 500; }
+.track { background: #ecf2f1; width: 100%; height: 7px; border-radius: 5px; overflow: hidden; }
+.fill { height: 100%; background-color: #24987f; border-radius: inherit; transition: width .38s ease; }
+.pending #levelName { color: #839795; font-size: 30px; }
+.pending #levelCode { font-weight: 400; letter-spacing: 0; }
+.pending .legend b { background-color: #dce8e6 !important; }
+.advice { margin-top: 22px; padding: 22px var(--pad) 24px; }
+.advice-top { gap: 12px; flex-wrap: wrap; }
+#status { display: inline-block; background: var(--mint); padding: 3px 9px; font-size: 12px; font-weight: 500; color: var(--accent); border-radius: 6px; }
+#status[data-status="verify"], #status[data-status="clarify"] { background: #fdf3e1; color: #99600b; }
+#promptButton { margin-left: auto; height: 36px; background: #eff9f5; color: var(--accent); border: 1px solid #d1ece2; font-size: 13px; padding: 0 12px; box-shadow: none; }
+#promptButton:hover { background: #dff5ec; border-color: #97cebe; }
+#promptButton svg { width: 16px; }
+#checks { display: grid; margin-top: 12px; gap: 8px; }
+.check { font-size: 14px; color: #455a5d; display: flex; gap: 10px; align-items: flex-start; }
+.check svg { width: 16px; height: 16px; margin-top: 3px; color: #25977b; flex: none; }
+.phases { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding-top: 17px; margin-top: 17px; gap: 14px; font-size: 14px; color: var(--tone); }
+.phases strong { color: var(--accent); padding-left: 8px; }
+.stop-rule { margin-top: 16px; padding: 11px 14px; border-radius: 9px; background-color: #f2f8f6; display: flex; align-items: flex-start; gap: 9px; color: #326257; font-size: 14px; }
+.stop-rule svg { width: 17px; height: 17px; margin-top: 3px; flex: none; }
+footer { padding-block: 22px 32px; text-align: center; font-size: 12px; color: #718282; }
+dialog { background: white; color: var(--ink); border: none; padding: 0; width: min(540px, 93vw); border-radius: 18px; box-shadow: 0 20px 70px #142b2940; max-height: 86dvh; overflow: hidden; }
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: #112a2b56; backdrop-filter: blur(3px); }
+.dialog-top, .dialog-buttons { padding: 20px 24px; justify-content: space-between; border-bottom: 1px solid var(--line); }
+#closeDialog svg { height: 20px; width: 20px; }
+.dialog-body { overflow-y: auto; padding: 22px 24px 26px; font-size: 14px; color: var(--tone); overflow-wrap: anywhere; }
+.dialog-body p + p { margin-top: 10px; }
+.dialog-body h3 { color: var(--ink); margin: 20px 0 7px; }
+.dialog-body h3:first-child { margin-top: 0; }
+.dialog-body li { margin: 6px 0; }
+.dialog-body ul { padding-left: 20px; }
+.dialog-body li::marker { color: #228973; }
+.dialog-buttons { flex-wrap: wrap; border-top: 1px solid var(--line); border-bottom: 0; justify-content: flex-end; gap: 10px; padding-block: 16px; }
+.dialog-body .level-line { display: flex; gap: 15px; margin: 10px 0; }
+.level-line b { color: var(--accent); min-width: 96px; }
+.rule-summary, .prompt-meta { padding: 13px 15px; font-size: 14px; background: #edf8f4; border-radius: 10px; color: #126e5a; }
+.rule-summary b { font-size: 17px; display: block; margin-bottom: 4px; }
+#promptText { border: 1px solid var(--border); margin-top: 15px; font-size: 14px; line-height: 1.75; height: 248px; border-radius: 10px; resize: vertical; padding: 12px; }
+#promptText:focus { border-color: var(--focus); }
+.history-item { width: 100%; display: flex; justify-content: space-between; gap: 15px; padding: 11px 8px; margin-top: 8px; font-size: 14px; text-align: left; }
+.history-item div { min-width: 0; }
+.history-item p { overflow: hidden; text-overflow: ellipsis; }
+.history-item small { display: block; color: var(--muted); margin-top: 5px; }
+.history-item strong { color: var(--accent); font-size: 14px; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); background: #153f37; box-shadow: 0 4px 12px #0a443627; color: white; font-size: 14px; border-radius: 9px; padding: 11px 20px; bottom: 28px; text-align: center; z-index: 10; width: max-content; max-width: 90vw; }
+@media (min-width: 901px) and (max-width: 1150px) {
+  .wrap { width: 94%; }
+  .columns { gap: 16px; }
+  .chips { gap: 6px; }
+  .chips button { padding-inline: 9px; font-size: 13px; }
+  .tabs { gap: 20px; }
+}
+@media (min-width: 901px) and (max-width: 1010px) {
+  .chips button { padding-inline: 8px; gap: 4px; }
+  .chips button:not([aria-pressed=true]) svg { display: none; }
+  .tabs button { font-size: 15px; }
+}
+@media (min-width: 901px) and (max-height: 830px) {
+  .header-content { height: 60px; }
+  .intro { margin: 22px 0 19px; }
+  h1 { font-size: 27px; }
+  .intro p { margin-top: 3px; }
+  .card-head { height: 59px; }
+  .input-body { padding-top: 21px; gap: 19px; }
+  .field-top { margin-bottom: 9px; }
+  textarea { min-height: 114px; }
+  .gauge-block { padding: 17px 0 19px; }
+  .dial { width: min(278px, 90%); }
+  .legend { margin-top: 9px; }
+  .headline { margin-top: 12px; }
+  .metrics { padding-top: 17px; }
+  .metric-title { margin-bottom: 11px; }
+  #dimensions { gap: 9px; }
+  .advice { margin-top: 17px; padding-block: 17px 20px; }
+}
+@media (max-width: 900px) {
+  .wrap { width: min(640px, 93%); }
+  .columns { grid-template-columns: 1fr; gap: 16px; }
+  .header-content { height: 60px; }
+  .header-tools { gap: 17px; }
+  .brand { font-size: 19px; gap: 8px; }
+  .brand img { width: 31px; height: 31px; }
+  .intro { margin: 23px 0 19px; }
+  h1 { font-size: 25px; }
+  .intro p { margin-top: 4px; }
+  .input-body { gap: 20px; padding-top: 20px; }
+  .card-head { height: 59px; }
+  .advice { margin-top: 16px; }
+  .gauge-block { padding-block: 19px; }
+  #result { scroll-margin-top: 12px; }
+}
+@media (max-width: 600px) {
+  :root { --pad: 17px; }
+  .header-tools { gap: 15px; }
+  .separator, .header-tools .local, kbd { display: none; }
+  .header-tools button { gap: 5px; font-size: 13px; }
+  .header-tools svg, .tabs button svg { width: 16px; height: 16px; }
+  .intro { position: relative; }
+  .intro p { font-size: 13px; margin-top: 10px; }
+  #newButton { position: absolute; right: 0; top: 0; padding: 0 10px; height: 34px; font-size: 13px; gap: 4px; }
+  .card { border-radius: 14px; }
+  .tabs { gap: 16px; }
+  .tabs button { font-size: 14px; gap: 5px; }
+  #exampleButton { gap: 3px; }
+  #exampleButton svg:first-child { display: none; }
+  .input-body { gap: 18px; padding-top: 16px; }
+  textarea { padding: 11px 12px 4px; min-height: 136px; font-size: 15px; line-height: 1.75; }
+  .field-top { margin-bottom: 8px; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chips button { font-size: 13px; }
+  .segmented button { font-size: 13px; gap: 4px; }
+  .segmented svg { width: 15px; }
+  .run { margin-top: 0; height: 46px; }
+  .legend { gap: 16px; }
+  .dimension { grid-template-columns: 62px 1fr 35px; gap: 12px; }
+  .dial { width: min(295px, 96%); }
+  #levelName { font-size: 35px; }
+  .advice { display: flex; flex-direction: column; padding-block: 18px; }
+  .advice-top { display: contents; }
+  #status { align-self: flex-start; margin-top: -26px; margin-left: 112px; }
+  #promptButton { width: 100%; height: 42px; margin-top: 16px; order: 5; }
+  .phases { grid-template-columns: 1fr; gap: 6px; }
+  #chooseFolder small { display: block; padding-left: 0; }
+  .dialog-body, .dialog-top, .dialog-buttons { padding: 17px; }
+}
+@media (max-width: 380px) {
+  .header-tools button svg, .tabs button svg, .segmented svg { display: none; }
+  .brand { font-size: 17px; }
+  .header-tools { gap: 10px; }
+  .legend { gap: 10px; }
+  #levelName { font-size: 29px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-content">
+      <div class="brand"><img width="35" height="35" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CiAgPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTEiIGZpbGw9IiMwODdjNjciLz4KICA8cGF0aCBkPSJNOCAyN2wzLTkiIHN0cm9rZT0iIzk0ZTVjOSIgc3Ryb2tlLXdpZHRoPSI0LjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xNiAyN2w1LTE1IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjQuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTI0IDI3bDYtMTgiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNC4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==">推理刻度</div>
+      <div class="header-tools">
+        <button class="local" id="privacyButton"><i data-icon="shield"></i>本地运行</button>
+        <span class="separator"></span>
+        <button id="historyButton"><i data-icon="history"></i>评估历史</button>
+        <button id="guideButton"><i data-icon="help"></i>使用指南</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>推理强度评估</h1>
+        <p>根据任务复杂度选择合适的推理档位，减少不必要的推演。</p>
+      </div>
+      <button class="secondary" id="newButton"><i data-icon="plus"></i>新建评估</button>
+    </div>
+    <div class="columns">
+      <section class="card input-card" aria-label="评估设置">
+        <div class="card-head">
+          <div class="tabs" role="group" aria-label="评估对象">
+            <button data-scope="question" aria-pressed="true"><i data-icon="message"></i>单个问题</button>
+            <button data-scope="project" aria-pressed="false"><i data-icon="folder"></i>项目评估</button>
+          </div>
+          <div class="menu-wrap">
+            <button id="exampleButton" aria-expanded="false" aria-controls="exampleMenu"><i data-icon="dice"></i>试试示例<i data-icon="down"></i></button>
+            <div class="menu" id="exampleMenu" hidden></div>
+          </div>
+        </div>
+        <div class="input-body">
+          <div class="task-group">
+            <div class="field-top">
+              <label for="task" id="taskLabel">任务描述</label>
+              <button id="clearButton"><i data-icon="trash"></i>清空</button>
+            </div>
+            <div class="textarea-wrap">
+              <textarea id="task" maxlength="24000" aria-describedby="fieldError" spellcheck="false" placeholder="输入你想让 AI 完成的任务，可以补充目标、限制和验收标准…"></textarea>
+              <div class="text-bottom"><span id="sampleNote">示例任务</span><span id="counter"></span></div>
+            </div>
+            <div id="fieldError" role="alert" hidden></div>
+            <div id="projectSection" hidden>
+              <input type="file" id="files" webkitdirectory multiple hidden>
+              <button id="chooseFolder"><i data-icon="folderPlus"></i><span>选择本地项目文件夹<small>选填，仅读取源码做本地统计</small></span></button>
+              <div class="scan-status" id="scanBox" hidden>
+                <i data-icon="folder"></i>
+                <div><strong id="scanName"></strong><p id="scanDetails"></p></div>
+                <button id="removeFolder" aria-label="移除文件夹"><i data-icon="close"></i></button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="field-top"><span>补充条件<small>可多选</small></span></div>
+            <div class="chips" role="group" aria-label="补充条件">
+              <button data-flag="crossSystem" aria-pressed="false" title="需要联合多个服务、系统或专业模块"><i data-icon="layers"></i>跨系统</button>
+              <button data-flag="strict" aria-pressed="false" title="多个必须同时满足的约束或验收条件"><i data-icon="sliders"></i>严格约束</button>
+              <button data-flag="highImpact" aria-pressed="false" title="错误可能带来重大损失，或难以撤销"><i data-icon="alert"></i>出错代价高</button>
+              <button data-flag="missingInfo" aria-pressed="false" title="缺少影响判断的材料，需要先澄清"><i data-icon="help"></i>信息不足</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-top"><span>评估偏好</span></div>
+            <div class="segmented" role="group" aria-label="评估偏好">
+              <button data-priority="speed" aria-pressed="false"><i data-icon="bolt"></i>速度优先</button>
+              <button data-priority="balanced" aria-pressed="true"><i data-icon="scale"></i>均衡</button>
+              <button data-priority="quality" aria-pressed="false"><i data-icon="target"></i>质量优先</button>
+            </div>
+          </div>
+          <button class="primary run" id="runButton"><i data-icon="gauge"></i>开始评估<kbd>Ctrl ↵</kbd></button>
+        </div>
+      </section>
+      <section class="card result-card" id="result" aria-label="评估结果">
+        <div class="card-head">
+          <h2><i data-icon="chart"></i>评估结果</h2>
+          <button class="subtle" id="detailsButton">查看依据<i data-icon="right"></i></button>
+        </div>
+        <div class="result-inner">
+          <div class="gauge-block">
+            <div class="dial">
+              <svg viewBox="0 0 320 174" id="meter" aria-hidden="true"></svg>
+              <div class="dial-text" role="status"><strong id="levelName"></strong><span id="levelCode"></span></div>
+            </div>
+            <div class="legend" id="legend"></div>
+            <p class="headline" id="headline"></p>
+          </div>
+          <div class="metrics">
+            <div class="metric-title"><h3>复杂度分析</h3><button class="icon-button" id="metricHelp" aria-label="查看复杂度分析方法"><i data-icon="info"></i></button></div>
+            <div id="dimensions"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="card advice" id="advice" hidden>
+      <div class="advice-top">
+        <h2><i data-icon="light"></i>执行建议</h2><span id="status"></span>
+        <button class="secondary" id="promptButton"><i data-icon="copy"></i>查看并复制提示词</button>
+      </div>
+      <div id="checks"></div>
+      <div class="phases" id="phases" hidden></div>
+      <div class="stop-rule"><i data-icon="gauge"></i><span id="budget"></span></div>
+    </section>
+    <footer>档位基于本地规则估算。请在所用模型中手动选择，重要结论仍需核验。</footer>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="dialog-top"><h2 id="modalTitle"></h2><button class="icon-button" aria-label="关闭" id="closeDialog"><i data-icon="close"></i></button></div>
+    <div class="dialog-body" id="modalBody"></div>
+    <div class="dialog-buttons" id="modalButtons" hidden></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script>
+/* Local heuristic for choosing an initial reasoning effort. Scores are not probabilities. */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ReasoningEngine = api;
+})(typeof window === 'object' ? window : null, function () {
+  'use strict';
+
+  const clamp = (value, min = 0, max = 100) => Math.min(max, Math.max(min, value));
+  const matches = (rules, text) => rules.filter(([, re]) => re.test(text)).map(([name]) => name);
+  const dimension = (key, label, value, note) => ({ key, label, value: clamp(Math.round(value)), note });
+
+  // Count independent requirements once. Repeating a keyword or pasting a large file
+  // must not, by itself, raise the effort level.
+  const requirements = [
+    ['可用性', /零停机|不停机|无停机|高可用|容灾|可用性|无中断|不中断|99\.9+%|zero[- ]downtime|without downtime|high availability|\bsla\b/],
+    ['一致性', /一致性|强一致|幂等|不丢失|不重不漏|零丢失|不重复|原子性|exactly[- ]once|consistency|idempoten|no data loss|no duplicate/],
+    ['性能', /延迟|吞吐|响应时间|峰值|耗时|性能|每秒|\b(?:p9[059]|qps|tps|latency|throughput|performance)\b|\d\s*ms\b/],
+    ['兼容性', /兼容|旧版|跨平台|不(?:修改|改变|改动)|保持.{0,8}不变|compatib|cross-platform|without changing/],
+    ['资源限制', /预算|成本|内存|算力|无依赖|不依赖|离线|禁止使用|不允许使用|budget|memory limit|no dependencies|offline/],
+    ['权限与隐私', /授权|鉴权|权限|隐私|加密|审计|脱敏|合规|privacy|encryption|security|authorization|compliance/],
+    ['故障恢复', /回滚|灰度|故障转移|降级|恢复策略|故障演练|断点续传|rollback|roll back|canary|failover|disaster recovery/],
+    ['结果验证', /测试|验证|验收|校验|证明|对账|模拟故障|可复现|\b(?:tests?|testing|prove|verify|validate|proof|reproduce)\b/],
+    ['并发条件', /高并发|并发|同时写|竞态|死锁|多线程|并行|concurren|race condition|deadlock|multi[- ]?thread/],
+    ['边界情况', /边界条件|异常处理|网络分区|部分失败|网络故障|乱序|重试|超时|edge case|partition|retries|timeout|out of order/],
+    ['交付格式', /字以[内下]|不超过|仅输出|只输出|表格|按.{0,8}格式|以内|at most|json only|in a table|under \d+ words/],
+    ['时间限制', /截止日期|工作日内|[0-9一二三四五六七八九十两][天月周年]内|交付时间|工期|deadline|within \d+ (?:days|weeks|months)/],
+    ['场景变化', /敏感性分析|情景分析|[种个]场景|多场景|多情景|不同假设|不同情景|sensitivity analysis|scenarios/],
+    ['风险应对', /风险(?:控制|应对|评估|分析|管理)|应急预案|规避风险|risk (?:analysis|mitigation|management|assessment)/]
+  ];
+
+  const components = [
+    ['前端', /前端|客户端|小程序|front[- ]?end|client app/],
+    ['后端', /后端|服务端|接口|后臺|后台|\bapi\b|back[- ]?end/],
+    ['存储', /数据库|缓存|存储|数据仓库|database|\b(?:sql|redis|mysql|postgres(?:ql)?|cache)\b/],
+    ['消息', /队列|消息总线|事件流|消息系统|消息中间件|queue|kafka|message bus/],
+    ['交易', /支付|结算|扣款|交易|payment|billing|charge[s ]/],
+    ['订单', /订单|购物车|库存|order service|inventory|shopping cart/],
+    ['身份', /登录|注册|认证|用户管理|单点登录|login|sign[- ]?in|oauth/],
+    ['运维', /网关|负载均衡|容器集群|部署|gateway|load balancer|deployment|kubernetes/]
+  ];
+
+  const transform = /翻译|译成|译为|改成.{0,6}(?:英文|中文|英语|汉语)|英译中|中译英|改写|润色|纠错|错别字|错字|校对|摘录|概括|归纳总结|总结|摘要|缩写|提取|排版|转为大写|转为小写|重命名|换个说法|\b(?:translate|rewrite|summari[sz]e|rephrase|proofread|extract|rename|typos?|spelling)\b/;
+  const investigation = /排查|追查|定位.{0,10}(?:故障|原因|问题|错误|异常|bug)|诊断|复现|根因|故障分析|分析.{0,10}(?:原因|时序)|原因是|什么原因|为何.{0,10}(?:失败|出错|异常)|debug|diagnose|troubleshoot|root cause|investigate|what.{0,16}(?:caus(?:ing|es|ed)|went wrong)|reason for/;
+  const multifactor = /多(?:变量|因素|维度|目标|情景|场景|准则)|敏感性分析|情景分析|因果推断|动态规划|交互作用|多重约束|相互影响|效益.{0,8}风险|(?:分析|研究|评估).{0,30}[、,与和].{1,20}(?:对.{1,20}的影响|相互关系)|multi[- ]?(?:factor|variable|criteria|objective)|sensitivity analysis|scenario analysis|causal inference|interactions? between/;
+  const scheduling = /调度|资源分配|路径规划|排程|排产|scheduling|resource allocation|route planning/;
+  const geometry = /运动路径|运动学|轨迹|装配|机械|零部件|仿真|kinematics|assembly|trajectory/;
+  const engineering = /软件|代码|程序|项目文件|日志|系统|故障|硬件|部署|机械|电路|模具|零件|工程|数据库|开发|开发者|网络|生产环境|脚本|模块|并发|性能测试|报错|服务端|前端|后端|应用|订单|扣款|服务间|接口|架构|运行时|\b(?:software|code|app|program|design file|system|script|service|database|production|debug|python|javascript|network|api|log|hardware|bug|failure)\b/;
+  const tradeoff = /权衡|取舍|对比|比较|选型|优劣|评估|利弊|优缺点|比较分析|compare|trade[- ]?offs?|evaluate|pros and cons/;
+  const construction = /实现|开发|创建|写(?:一|个|段|出|代码|脚本)|编写|做(?:一|个)|搭建|制作|设计|改造|重构|构建|合并|迁移|修复|优化|上线|部署|建模|\b(?:create|implement|write|develop|design|build|deploy|refactor|repair|fix|optimi[sz]e|migrate|plan|merge)\b/;
+  const hardProof = /证明|推导|形式化|数学归纳法|证伪|求证|推演|严格论证|渐近复杂度|反例|最优解|最优性|可行性证明|\b(?:prove|proof|derive|derivation|disprove|counterexample|optimality|formal verification)\b/;
+  const difficult = /分布式|死锁|竞态|并发写|网络分区|线性一致|时序|重复扣款|偶发|间歇性|数据丢失|内存泄漏|容错|跨地域|跨区域|零停机|不停机|多目标|组合优化|非线性|多变量|递归关系|distributed|deadlock|race condition|intermittent|sporadic|memory leak|double charge|duplicate charge|zero[- ]downtime|multi[- ]region|linearizab|nonlinear/;
+  const coupled = /跨(?:系统|平台|端|模块|服务|地域|区域|机房|集群|团队|数据中心|库)|多(?:系统|端协同|模块|服务|区域|集群|团队)|微服务|分布式|服务间|全链路|端到端|全栈|系统集成|前后端|多方协作|cross[- ](?:system|service|region|module)|microservices?|distributed|multi[- ](?:system|region|service|module)|end[- ]to[- ]end|full[- ]stack|across .{1,30}(?:regions|systems|services|modules)/;
+
+  function getIntent(input) {
+    const raw = String(input ?? '').trim();
+    // Bound work on very large pastes while retaining instructions after an excerpt.
+    let text = (raw.length > 24000 ? raw.slice(0, 16000) + '\n' + raw.slice(-8000) : raw)
+      .normalize('NFKC').toLowerCase();
+    // A named file or URL after a colon does not supply the contents.
+    const content = text.includes('.') || text.includes('://')
+      ? text.replace(/https?:\/\/\S+|[^\s:,;!?“”「」'"]{1,256}\.(?:pdf|docx?|xlsx?|csv|txt|md|pptx?|zip|png|jpe?g|log|json|xml)\b/g, '') : text;
+    const supplied = /(?:已(?:提供|给出)|already provided|is provided)/.test(content)
+      || /[:\n][ \t]*[^\s。.!?]/.test(content) || content.includes('\x60\x60\x60') || /“[^“”]+”|「[^「」]+」|『[^『』]+』|"[^"\n]+"|‘[^‘’]+’/.test(content);
+    const stripped = text
+      .replace(/\x60{3}[\s\S]*?\x60{3}|“[^“”]*”|「[^「」]*」|『[^『』]*』|"[^"\n]*"|‘[^‘’]*’|\x60[^\x60\n]*\x60/g, ' ')
+      .trim();
+    if (stripped.replace(/[。！!？，,?.\s]/g, '')) text = stripped;
+    // Ignore explicitly excluded work, except negative constraints such as "不能停机".
+    text = text
+      .replace(/(?:不需要|无需|不用|不要|别去|不涉及|不必|无需考虑|do not|don't|no need to|without)\s*(?:再|去)?(?:设计|分析|实现|考虑|讨论|展开|深入|编写|优化|验证|解释|推导|证明|排查|改造|修改|迁移|部署|design|implement|analy[sz]e|explain|prove|migrate|deploy)[^。.!?？！,\n;，；但]{0,48}/g, ' ')
+      .replace(/(?:不涉及|不含|不考虑|不包括|不需要|无需|不用|不做|不必|排除|excluding|no need for)\s*[^。.!?？！,\n;，；但]{1,32}/g, ' ')
+      .replace(/请?(?:深度|深入|仔细|认真|反复)思考|think (?:very |really )?(?:hard|deeply|carefully)/g, ' ').trim();
+    const head = text.split(/[:\n]/, 1)[0];
+    if (transform.test(head) && !investigation.test(head) && !hardProof.test(head) &&
+        (text[head.length] === ':' || /以下|下面|如下|following/.test(head))) text = head;
+    return { text, supplied };
+  }
+
+  // Remove filler in one pass. Avoid an anchored repetition of overlapping
+  // alternatives, which can take exponential time on long, repetitive input.
+  function unspecified(t) {
+    if (t.length > 256) return false;
+    return !t.replace(/请|麻烦|帮我|帮忙|能否|可以|你能|我想要?|我有|需求|继续|回答|制定|看看|一下子|一下|这个|那个|这些|这里|这样|该|我的|现有|当前|有个|一个|个|项目|代码|系统|程序|网站|软件|方案|它|设计|做|开发|写|制作|搭建|怎么|如何|处理|优化|完善|改进|修复|分析|看下|改一?改|改|查|排查|报错了?|出错了?|坏了|不行了?|有问题|怎么办|有点问题|越快越好|问题|解决|测试|试试|吗|吧|\b(?:please|my|help|improve|optimize|fix|this|it|project|code|bug|app|the|me|with|a|build|test|continue|answer|question)\b|[\s,.!?:;。！？、]/g, '');
+  }
+
+  function analyze(input = {}) {
+    const { text: t, supplied } = getIntent(input.text);
+    const opts = input.options || {};
+    const project = input.scope === 'project';
+    const context = project && input.context || {};
+    const { files = 0, lines = 0, modules = 0, languages = [], tests = false } = context;
+    const large = files >= 100 || lines >= 20000 || modules >= 5 || languages.length >= 4;
+    const hasFiles = files > 0;
+    const definition = /什么是|是什么意思|指的是|是什么(?:意思)?[?？。!！\s]*$|(?:简单|简要|通俗|一句话)(?:介绍|解释|说明)|解释一下|解释下|解释.{0,8}(?:含义|概念)|^(?:(?:请|帮我)?解释|explain )[^,。;]{1,30}$|\b(?:define|meaning of|what (?:is|are)|explain .{0,30} simply)\b/.test(t);
+    const arithmetic = /[\d一二三四五六七八九十]/.test(t) && !t.replace(/请|现在|把|帮我|算一下|算算|计算|求|等于|多少|结果|是|几|什么|加上?|减去?|乘以?|除以?|what is|calculate|of|[\d一二三四五六七八九十零百千万两\s+×=÷*/%()^?.!。-]/g, '');
+    const brief = /(?:一句|一条|几个|一个|一段|讲个|说个|来个).{0,8}(?:祝福|问候|口号|标语|文案|标题|名字|笑话|短句|广告语|开场白|短信|通知)|取.{0,5}名(?:字)?|hello[ ,]+world|(?:one|a) (?:short )?(?:sentence|title|joke|greeting|tagline)/.test(t);
+    const localEdit = /(?:只|仅|就)?(?:改|修改|调整|替换|修正|更换|改动).{0,20}(?:颜色|标题|文案|字号|按钮(?:文字|文本|标签)|背景色|文件名|标点|拼写|注释)|(?:change|edit|update).{0,24}(?:colou?r|title|label|comment|font size)/.test(t);
+    const compare = tradeoff.test(t);
+    const diagnose = investigation.test(t);
+    // A secondary request to extract a summary or change a label must not
+    // hide a destructive or automated operation in the same instruction.
+    const destructive = /不可逆|永久删除|清空|删库|数据丢失|覆盖.{0,12}数据|删除.{0,24}(?:数据|库|表|记录)|丢失数据|灾难恢复|drop table|data loss|irreversible|delete.{0,36}(?:database|record|data)/.test(t);
+    const automation = /批量|脚本|自动化|批处理|\b(?:bulk|batch|script|automate)\b/.test(t);
+    const operation = destructive || automation || /上线|部署|写入|删除|覆盖|执行迁移|\b(?:deploy|delete|overwrite|purge)\b/.test(t);
+    const create = construction.test(t) || automation;
+    const proof = hardProof.test(t) && !/证明(?:文件|材料|书)|身份[证]?明|开具.{0,6}证明|(?:解释|什么是).{0,12}(?:证明|推导)(?:法|的含义|的概念)?[?。!]*$/.test(t);
+    const transformOnly = transform.test(t) && !operation && !diagnose && !compare && !proof && !/设计|编写|开发|实现|构建|搭建|制作|写.{0,5}(?:程序|工具)|分析原因|评估|验证|排查|\b(?:implement|develop|design|build|parser|analy[sz]e|evaluate|debug)\b/.test(t);
+    const factual = !arithmetic && /今天|今日|最新|当前|目前|现行|截至|本周|今年|昨日|昨天|现在.{0,14}(?:几|时间|价格|汇率|多少|谁|哪|天气|行情|版本)|明天|后天|下周|天气预报|实时(?:汇率|价格|行情|天气)|\b(?:today|tomorrow|forecast|currently|latest|right now|this week|as of|up[- ]to[- ]date)\b/.test(t)
+      && !/最新(?:一条|记录|数据行|文件|消息|订单)|按(?:当前|今天)|(?:目前|当前)(?:代码|项目|系统|实现|逻辑|函数)|latest (?:row|record|file|entry|message)/.test(t)
+      && (!create || /版本|政策|单价|价格|汇率|新闻|法规|数据来源|行情|天气|version|rate|news|price|law|weather/.test(t));
+    const evidence = (factual || /(?:引用|给出|列明|列出|注明|标注|附|提供|要求|核对).{0,10}(?:来源|出处)|核实|查证|查一下|查找资料|收集资料|参考文献|查阅|文献综述|fact[- ]?check|cite sources|look up|references/.test(t)) && !transformOnly;
+    const sensitive = /用药|开药|药量|剂量|就医|诊疗|吃.{0,8}药|药.{0,8}(?:吃|几|多少|用量|服用|喂)|停药|治疗方案|医疗决策|法律意见|起诉|诉讼|合同风险|投资建议|投资决策|仓位|买入|卖出|人身安全|人命|dosage|dose\b|prescri|medical advice|legal advice|invest(?:ment)? advice/.test(t)
+      && (!definition || /多少|该|可以|能否|适合|建议|how much|recommended|should|my | for /.test(t));
+    const direct = transformOnly || arithmetic || (localEdit || brief) && !operation && !diagnose && !proof && !sensitive || (/^(?:你好|您好|早上好|谢谢|好的|好呀|收到|hi|hello|thanks|ok(?:ay)?)[\s!。,.]*$/.test(t))
+      || (!compare && !diagnose && !proof && !sensitive && !/为什么|分析|怎么做|如何|因果|原理|why|how (?:can|does|do)/.test(t)
+        && (definition || !create && !operation && (factual || /多少|哪里|是谁|哪年|是哪|拼音|英文怎么说|列出.{0,8}(?:名字|单词)|单位换算|who (?:is|was)|when (?:is|was)|where is/.test(t))));
+
+    const topics = direct ? [] : matches(components, t);
+    const constraints = matches(requirements, t);
+    const cross = Boolean(opts.crossSystem || !direct && (coupled.test(t) || topics.length >= 3));
+    const motion = !direct && geometry.test(t) && /碰撞|干涉|避障|间隙|轨迹规划|collision|interference|clearance/.test(t);
+    const multivariate = !direct && (multifactor.test(t) || scheduling.test(t) &&
+      /预算|高峰|动态|优化|约束|强化学习|deadline|dynamic|optimization|reinforcement learning/.test(t));
+    const technical = !multivariate && (engineering.test(t) || topics.length >= 2 || Boolean(opts.crossSystem));
+    const hard = !direct && (proof || multivariate || motion || difficult.test(t));
+    const system = !direct && /架构|系统|应用程序|平台|工程|网站|软件|项目|方案|全局|代码库|\b(?:architecture|system|app|project|platform|software|codebase)\b/.test(t);
+    const production = /生产(?:环境|系统|库|数据|服务器)|线上(?:环境|服务|业务|系统|数据|故障|订单)|投产|正式上线|生产事故|production|\bprod\b/.test(t);
+    const money = /扣款|支付|转账|清算|结算|资金|交易失败|账户余额|payments?|billing|double charg|duplicate charg/.test(t);
+    const migration = /迁移|切换|割接|migrat|cutover/.test(t);
+    const critical = Boolean(opts.highImpact || !direct && (production || sensitive || money || destructive
+      || migration && (cross || constraints.includes('可用性'))));
+    const broad = cross || !direct && (system || project || topics.length >= 2 || multivariate || motion);
+    const phases = direct ? 0 : [compare, diagnose, create, proof, constraints.includes('结果验证') && !proof].filter(Boolean).length;
+    const constraintCount = direct ? Math.min(1, constraints.length) : constraints.length;
+
+    // Missing evidence changes what to do next. It is not itself a reason to
+    // purchase more computation. A directory summary is not the file contents.
+    const absent = /未提供|没有(?:提供|附上|上传)|暂无(?:材料|数据|代码)|缺少(?:材料|数据|代码)|not provided|missing (?:data|file|code)/.test(t);
+    const needsSource = !supplied && (/附件|(?:这(?:份|段|篇|张|个|些)|以下|下面|上面|下方|上文|之前|(?:上传|发来?|提供|给你|提交)(?:过|了)?)(?:的)?(?:内容|资料|材料|代码|文章|报告|文件|合同|协议|截图|表格|论文|图片|文档|数据|数字|文字|文本|原文|话|图)|根据.{0,6}(?:文件|资料|材料|文档|报告|原文|附录)|attached|following (?:text|code|file)|this (?:article|document|code|image|file|contract)/.test(t)
+      || /^(?:帮我|请)?(?:翻译|总结|改写|润色|概括|校对|译)(?:为|成|一下)?(?:中文|英文|英语|日语|法语|汉语)?[!?.。]*$/.test(t));
+    const missing = Boolean(opts.missingInfo || absent || needsSource || !supplied && unspecified(t));
+    const verify = evidence || critical || opts.strict || !direct && diagnose && hard;
+    const status = missing ? 'clarify' : verify ? 'verify' : 'ready';
+
+    const difficulty = direct ? 12 : proof ? 90 : hard ? 80 : diagnose ? 65 : compare ? 56 : create && broad ? 60 : 46;
+    const difficultyNote = direct ? '操作本身较为简单' : proof ? '需要逐步论证或推导' : multivariate ? '需要区分多个因素的影响' : hard ? '需要推演复杂条件下的行为'
+      : diagnose ? '需要排查并验证可能的原因' : compare ? '需要对比方案、说明取舍' : create && broad ? '需要拆分任务并组织实施步骤' : '常规分析或分步处理';
+    const limits = clamp(8 + constraintCount * 16 + Math.max(0, phases - 1) * 6 + (opts.strict ? 18 : 0));
+    const limitNote = [opts.strict && '严格验收', ...constraints.slice(0, direct ? 1 : 3)].filter(Boolean).join('、')
+      || (phases > 1 ? '需完成多个相互关联的步骤' : '未识别出多项独立限制');
+    const dependency = cross ? 78 + Math.min(16, topics.length * 4) : direct ? 8 : broad ? 38 + Math.min(18, topics.length * 8) : 16;
+    const dependencyNote = cross ? '需要协调多个模块或系统' : direct ? '任务集中在单个对象或操作' : motion ? '部件间的空间关系会随运动变化' : multivariate ? '多个变量或假设可能互相影响' : topics.length >= 2 ? '需联动处理' + topics.slice(0, 3).join('、')
+      : project && hasFiles ? '目录统计可提示范围，实际依赖仍待确认' : system ? '需结合项目背景判断' : '未发现明显的跨系统依赖';
+    const impact = critical ? 90 : direct ? 6 : migration || constraints.includes('权限与隐私') ? 54 : broad || opts.strict ? 32 : 14;
+    const impactNote = opts.highImpact ? '已标记为高影响任务' : critical ? sensitive ? '涉及重要个人决策' : money ? '判断失误可能影响交易' : '操作可能影响业务或数据'
+      : impact >= 50 ? '需要检查数据或权限边界' : impact >= 30 ? '需检查结论对其他环节的影响' : '未识别出明显的高代价操作';
+    const dimensions = [
+      dimension('difficulty', '推理难度', difficulty + Math.min(10, Math.max(0, phases - 1) * 5), difficultyNote),
+      dimension('constraints', '约束数量', limits, limitNote),
+      dimension('dependencies', '依赖范围', dependency + (broad && large && !direct ? 6 : 0), dependencyNote),
+      dimension('impact', '出错影响', impact, impactNote)
+    ];
+
+    const baseScore = Math.round(dimensions.reduce((sum, d, i) => sum + d.value * [0.42, 0.24, 0.20, 0.14][i], 0));
+    const delta = input.priority === 'speed' ? -6 : input.priority === 'quality' ? 6 : 0;
+    // Preserve safety floors when speed is preferred. Reserve the top tier for
+    // simultaneous reasoning, coordination and validation difficulties.
+    const deep = !direct && (hard || (cross && (create || diagnose || compare)) || (critical && (diagnose || destructive || migration || sensitive)));
+    const exceptional = deep && cross && (hard || proof) && limits >= 60 && (critical || proof);
+    const min = deep ? 50 : critical || cross || !direct && (create || compare || diagnose) ? 25 : 0;
+    const max = exceptional ? 100 : direct ? (critical || cross ? 49 : 24) : 79;
+    const score = clamp(baseScore + delta, min, max);
+    const level = score < 25 ? 1 : score < 50 ? 2 : score < 80 ? 3 : 4;
+
+    const reasons = [], checks = [], signals = [];
+    const add = (label, reason) => { signals.push(label); reasons.push(reason); };
+    if (missing) add('信息不足', '先确认' + (absent || needsSource ? '缺少的原始材料' : '任务目标和完成标准') + '，避免自行补全关键条件。');
+    if (evidence) add(factual ? '时效信息' : '需要来源', factual ? '答案取决于信息的更新时间，需要查证。' : '结论需要可追溯的原始资料。');
+    if (direct) add(transformOnly || localEdit ? '局部处理' : '简单任务', transformOnly || localEdit ? '只需处理指定内容，无需展开背景分析。' : '问题本身较简单，额外推演的帮助有限。');
+    else if (proof) add('严谨论证', '需要逐步验证前提、推导过程和结论。');
+    else if (motion) add('运动分析', '需要检查运动过程中的相对位置和几何边界。');
+    else if (multivariate) add('多因素分析', '需要区分各因素的独立影响和共同作用。');
+    else if (diagnose) add('原因排查', '需要提出可能的原因，再逐项排除或验证。');
+    else if (compare) add('方案比较', '需要按同一组标准比较选项，并说明取舍。');
+    else if (hard) add('复杂推演', '需要分析不同条件下可能出现的结果。');
+    else if (!missing && !critical) add(broad ? '任务拆分' : '常规任务', broad ? '需要先划分工作范围，再分步实施。' : '可按常规步骤完成，先检查主要结果即可。');
+    if (cross) add('跨系统', '需要梳理' + (topics.length >= 2 ? topics.slice(0, 3).join('、') : '各模块') + '之间的依赖和影响。');
+    if (critical) add('高影响', impactNote + '，应核实关键假设。');
+    if (constraintCount >= 2 || opts.strict) add(constraintCount >= 2 ? '多项约束' : '严格验收', '需要检查' + limitNote + '。');
+    if (reasons.length < 2) {
+      if (missing) reasons.push('补齐信息后再评估实际工作量。');
+      else if (project && hasFiles) reasons.push(direct ? '目录规模不会扩大这次局部处理的范围。' : '目录统计只能提示规模，具体工作取决于涉及的文件。');
+      else if (constraintCount) reasons.push('重点检查' + limitNote + '。');
+      else reasons.push(dependencyNote + '。');
+    }
+    if (missing) checks.push(absent || needsSource ? '请提供待处理的原文、文件或最小示例。' : '请说明当前情况、期望结果和判断完成的标准。');
+    if (evidence) checks.push(factual ? '查看一手来源，标明信息日期和适用范围。' : '逐条核对出处，找不到依据时明确标注。');
+    if (motion) checks.push('沿完整路径检查部件间隙，特别核对路径转折与最近接触处。');
+    if (multivariate) checks.push('明确基准情景，逐个改变假设并比较结果。');
+    if (!direct && diagnose) checks.push(technical ? '收集日志和复现步骤，用证据区分根因与猜测。' : '为每种可能的原因寻找证据，检查是否存在其他解释。');
+    if (critical && destructive) checks.push('先核实授权和操作范围，并在副本上验证备份可恢复。');
+    else if (critical) checks.push(technical && !sensitive ? '先在隔离环境验证，确认失败时可安全恢复。' : '用可靠资料核对关键事实，并请专业人士复核。');
+    if (automation && transform.test(t) && !direct) checks.push('先用少量副本试运行，检查冲突、异常和恢复步骤。');
+    if (!direct && proof) checks.push('列出假设，逐步检查推导并尝试寻找反例。');
+    if (cross) checks.push(technical ? '按依赖顺序检查接口、边界条件和失败路径。' : '按依赖顺序检查各环节的前提和备选方案。');
+    if (opts.strict) checks.push('把每项验收条件对应到具体测试或检查结果。');
+    if (project && hasFiles && !direct && !missing && technical) checks.push(tests ? '查看相关代码并运行覆盖本次变更的测试。' : '先定位受影响的文件，补充一个最小验证用例。');
+    if (!checks.length) checks.push(transformOnly ? '对照原文核对含义、数字和专有名词。' : direct ? '核对结果和要求的表达形式，满足后即可停止。' : compare ? '明确比较标准，检查换一个前提是否会改变结论。' : '用一个典型示例和一个边界示例检查结果。');
+    const headline = missing ? '先补齐关键信息，再决定是否需要更多推理。' : evidence ? '先核对原始资料，再给出有依据的答案。'
+      : level === 4 ? '分阶段推演方案，逐项验证关键假设和失败路径。' : multivariate ? '拆分影响因素，比较不同假设下的结果。' : diagnose ? '先收集证据，再逐项验证可能的原因。'
+      : critical ? '先确认操作边界，再独立复核关键结论。' : level === 3 ? '拆分关键步骤，检查它们之间的依赖和边界。'
+      : level === 2 ? '按步骤完成任务，用具体示例检查结果。' : '直接完成任务，核对结果后即可停止。';
+
+    return { level, score, status, headline, reasons: reasons.slice(0, 4), checks: checks.slice(0, 3), dimensions, signals: signals.slice(0, 4) };
+  }
+
+  return Object.freeze({ analyze });
+});
+
+</script>
+  <script>
+/* Local project hints from a user-selected FileList. No paths or source text are persisted. */
+(function (root, create) {
+  if (typeof module === 'object' && module.exports) module.exports = create();
+  else root.ProjectScanner = create();
+})(globalThis, function () {
+  'use strict';
+
+  const MAX_ENTRIES = 50000;
+  const MAX_FILES = 512;
+  const MAX_FILE_BYTES = 512 * 1024;
+  const MAX_TOTAL_BYTES = 12 * 1024 * 1024;
+  const READ_BUDGET_MS = 6000;
+  const BATCH = 8;
+
+  const extensions = new Map();
+  for (const [language, suffixes] of Object.entries({
+    JavaScript: 'js jsx mjs cjs', TypeScript: 'ts tsx mts cts', Vue: 'vue',
+    Svelte: 'svelte', Astro: 'astro', HTML: 'html htm', CSS: 'css scss sass less',
+    Python: 'py pyi pyw', Go: 'go', Rust: 'rs', Ruby: 'rb', PHP: 'php phtml',
+    Java: 'java', Scala: 'scala', Kotlin: 'kt kts', Swift: 'swift', Dart: 'dart',
+    C: 'c h', 'C++': 'cc cpp cxx hpp hxx hh', 'C#': 'cs csx razor',
+    'Objective-C': 'm mm', 'F#': 'fs fsx', 'Visual Basic': 'vb vbs bas',
+    SQL: 'sql', R: 'r', Julia: 'jl', Shell: 'sh bash zsh', PowerShell: 'ps1 psm1',
+    Lua: 'lua', Perl: 'pl pm', Elixir: 'ex exs', Erlang: 'erl', Haskell: 'hs',
+    Clojure: 'clj cljs', Solidity: 'sol', GDScript: 'gd', Arduino: 'ino',
+    Verilog: 'v sv', VHDL: 'vhd vhdl', AutoLISP: 'lsp dcl', Zig: 'zig'
+  })) {
+    for (const ext of suffixes.split(' ')) extensions.set(ext, language);
+  }
+
+  const excludedDir = /^(?:\.|node_modules$|bower_components$|vendor$|third[-_]?party$|deps$|venv$|__pycache__$|__snapshots__$|pods$|deriveddata$|build$|dist$|out$|target$|bin$|obj$|coverage$|generated$|debug$|release$|cache$|logs?$|临时文件$|依赖包$|构建产物$)/i;
+  const sensitive = /(?:credentials?|passwords?|passwd|secrets?|private[-_.]?keys?|api[-_.]?keys?|access[-_.]?tokens?|密钥|密码|凭据|私钥|(?:^|[._-])(?:env|tokens?|keys?|authdata|keystore)(?:[._-]|$))/i;
+  const generated = /(?:\.(?:min|bundle|chunk|generated|designer|g|pb)\.|_pb2(?:_grpc)?\.py$|\.gen\.|^(?:jquery|vendor)(?:[-.\d]|$))/i;
+  const manifest = /^(?:package\.json|pyproject\.toml|setup\.py|go\.mod|cargo\.toml|pom\.xml|build\.gradle(?:\.kts)?|composer\.json|pubspec\.yaml|package\.swift|gemfile|.+\.(?:csproj|fsproj|vcxproj))$/i;
+  const container = /^(?:apps|packages|services|modules|libs|plugins|features|projects|应用|模块|服务|子项目|微服务|插件)$/i;
+  const component = /^(?:frontend|backend|front-end|back-end|client|server|web|mobile|api|前端|后端|服务端|客户端|移动端)$/i;
+  const testDir = /^(?:tests?|__tests__|specs?|e2e|integration_tests?|测试|单元测试|集成测试)$/i;
+  const testName = /(?:^|[._-])(?:tests?|specs?|e2e)(?:[._-]|$)|测试/i;
+  const camelTestName = /(?:Tests?(?:Case)?|Spec)\./;
+  const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  function shouldSkipDirectory(name) {
+    return !name || excludedDir.test(name) || sensitive.test(name);
+  }
+
+  function classify(file, rootName, manifests) {
+    const relative = String(file.webkitRelativePath || file.name || '').replace(/\\/g, '/');
+    if (!relative || relative.length > 4096) return;
+    const parts = relative.split('/');
+    const name = parts.pop();
+    if (!name || name.startsWith('.') || sensitive.test(name) || generated.test(name)) return;
+    if (parts.length > 128 || parts.some(shouldSkipDirectory)) return;
+    if (parts[0] === rootName) parts.shift();
+    if (manifest.test(name)) manifests.add(parts.join('/'));
+    const dot = name.lastIndexOf('.');
+    const language = dot > 0 ? extensions.get(name.slice(dot + 1).toLowerCase()) : undefined;
+    if (!language) return;
+    const isTest = parts.some(p => testDir.test(p)) || testName.test(name) || camelTestName.test(name);
+    return { file, parts, language, isTest };
+  }
+
+  // Prefer a real nested project boundary. Otherwise use only explicit groups
+  // near the root, so folders such as src/utils and src/models don't inflate counts.
+  function moduleName(parts, manifests) {
+    if (testDir.test(parts[0])) return '';
+    let path = '';
+    let nearest = '';
+    for (const part of parts) {
+      path = path ? path + '/' + part : part;
+      if (manifests.has(path)) nearest = path;
+    }
+    if (nearest) return nearest;
+    const first = /^(?:src|source|源码)$/i.test(parts[0]) ? 1 : 0;
+    if (container.test(parts[first]) && parts[first + 1]) return parts.slice(0, first + 2).join('/');
+    if (component.test(parts[first])) return parts.slice(0, first + 1).join('/');
+    return '';
+  }
+
+  // -1 means excluded binary/minified data. -2 means unreadable.
+  async function countLines(file) {
+    try {
+      let text;
+      if (typeof file.arrayBuffer === 'function') {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (bytes.length > MAX_FILE_BYTES) return -2;
+        const encoding = bytes[0] === 255 && bytes[1] === 254 ? 'utf-16le'
+          : bytes[0] === 254 && bytes[1] === 255 ? 'utf-16be' : 'utf-8';
+        if (encoding === 'utf-8' && bytes.includes(0)) return -1;
+        text = new TextDecoder(encoding).decode(bytes);
+      } else {
+        text = await file.text();
+      }
+      if (text.length > MAX_FILE_BYTES) return -2;
+      if (/[\x00-\x08\x0E-\x1F]/.test(text)) return -1;
+      const lines = /\S[^\n\r]*/g;
+      let count = 0, line;
+      while ((line = lines.exec(text))) {
+        if (line[0].length > 16384) return -1;
+        count++;
+      }
+      return count;
+    } catch (_) {
+      return -2;
+    }
+  }
+
+  async function scan(fileList, onProgress) {
+    const progress = typeof onProgress === 'function' ? onProgress : () => {};
+    const total = fileList ? fileList.length : 0;
+    const limit = Math.min(total, MAX_ENTRIES);
+    const first = String(fileList?.[0]?.webkitRelativePath || '').replace(/\\/g, '/');
+    const root = first.includes('/') ? first.split('/')[0] : '';
+    const manifests = new Set();
+    const candidates = [];
+    progress(0);
+    for (let i = 0; i < limit; i++) {
+      const entry = classify(fileList[i], root, manifests);
+      if (entry) candidates.push(entry);
+      if ((i + 1) % 1500 === 0) {
+        progress(0.2 * (i + 1) / limit);
+        await tick();
+      }
+    }
+    progress(0.2);
+
+    // Spread reads across the directory order. The file count and module hints
+    // still use all eligible paths, even when line counting has to be sampled.
+    const readable = [];
+    for (const entry of candidates) {
+      // CLI entries may lazily stat the file. A removed or inaccessible source
+      // should not prevent other files in the folder from being assessed.
+      try {
+        entry.bytes = entry.file.size ?? MAX_FILE_BYTES;
+        if (entry.bytes >= 0 && entry.bytes <= MAX_FILE_BYTES) readable.push(entry);
+      } catch (_) {
+        // Retain the name-based hints only. sampled will flag the partial count.
+      }
+    }
+    const selected = [];
+    let budget = MAX_TOTAL_BYTES;
+    const sampleSize = Math.min(MAX_FILES, readable.length);
+    for (let i = 0; i < sampleSize; i++) {
+      const entry = readable[Math.floor((i + 0.5) * readable.length / sampleSize)];
+      if (entry.bytes > budget) continue;
+      selected.push(entry);
+      budget -= entry.bytes;
+    }
+
+    const deadline = Date.now() + READ_BUDGET_MS;
+    let readFiles = 0, lines = 0;
+    for (let i = 0; i < selected.length; i += BATCH) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) break;
+      const batch = selected.slice(i, i + BATCH);
+      let timer;
+      const results = await Promise.race([
+        Promise.all(batch.map(entry => countLines(entry.file))),
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), remaining); })
+      ]);
+      clearTimeout(timer);
+      if (!results) break;
+      results.forEach((n, index) => {
+        if (n === -1) batch[index].exclude = true;
+        if (n >= 0) {
+          readFiles++;
+          lines += n;
+        }
+      });
+      progress(0.2 + 0.75 * (i + batch.length) / selected.length);
+    }
+
+    const counts = new Map(), groups = new Set();
+    let files = 0, tests = false;
+    for (const entry of candidates) {
+      if (entry.exclude) continue;
+      files++;
+      counts.set(entry.language, (counts.get(entry.language) || 0) + 1);
+      if (entry.isTest) tests = true;
+      const group = moduleName(entry.parts, manifests);
+      if (group) groups.add(group);
+    }
+    const modules = files ? Math.max(1, groups.size) : 0;
+    const languages = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
+    const sampled = readFiles < files || total > limit;
+    const summary = files
+      ? files + ' 个源码文件，' + (sampled ? '抽读 ' + readFiles + ' 个文件共 ' : '') +
+        lines + ' 个非空行，约 ' + modules + ' 个模块，' + (tests ? '发现测试文件' : '未识别到测试文件')
+      : '未识别到可分析的源码文件';
+    progress(1);
+    return {
+      name: root || '本地项目', files, lines, modules, languages, tests, summary,
+      skipped: limit - files, sampled, readFiles, candidates: candidates.length, truncated: total - limit
+    };
+  }
+
+  return Object.freeze({ scan, shouldSkipDirectory, MAX_ENTRIES });
+});
+
+</script>
+  <script>
+(() => {
+'use strict';
+
+const $ = id => document.getElementById(id);
+const all = sel => [...document.querySelectorAll(sel)];
+const glyphs = {
+  shield:'M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5Z M8.5 12l2.4 2.4 4.8-5',
+  history:'M3 4v5h5 M3.4 9a9 9 0 1 1 .6 7 M12 7v5l3.7 2.2',
+  help:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M9 9a3 3 0 0 1 6 0c0 2.4-3 2.4-3 4.4 M12 17h.01',
+  plus:'M5 12h14M12 5v14', close:'m6 6 12 12M6 18 18 6',
+  message:'M8 19l-5 2 1-4a9 9 0 1 1 4 2Z M8 10h8 M8 14h5',
+  folder:'M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
+  folderPlus:'M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M12 10v7M8.5 13.5h7',
+  dice:'M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z M7.5 7.5h.2M12 12h.2M16.5 16.5h.2M7.5 16.5h.2M16.5 7.5h.2',
+  down:'m6 9 6 6 6-6',right:'m9 6 6 6-6 6',
+  trash:'M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14 M10 10v7M14 10v7',
+  layers:'m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  sliders:'M3 7h4m4 0h10M3 17h10m4 0h4 M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  alert:'m10.3 4.5-8 14A1.7 1.7 0 0 0 4 21h16a1.7 1.7 0 0 0 1.7-2.5l-8-14a2 2 0 0 0-3.4 0Z M12 9v5 M12 17.5h.01',
+  bolt:'M13.5 2 4 14h7l-.5 8L20 10h-7Z',
+  scale:'M12 3v18 M6 21h12M3 7l9-2 9 2 M5 7 2 15q3 4 6 0L5 7Zm14 0-3 8q3 4 6 0l-3-8Z',
+  target:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.01',
+  gauge:'M3 18a10 10 0 1 1 18 0H3Z M12 14l5-5 M6.5 12h.3 M9.2 8.3l.2.3 M13.8 7.6l-.1.3',
+  chart:'M4 20V11h3v9H4Zm6.5 0V5h3v15h-3Zm6.5 0V8h3v12h-3Z',
+  info:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M12 11v5 M12 7.5h.01',
+  light:'M9 17v-.7c0-2.3-3.5-3.1-3.5-7a6.5 6.5 0 1 1 13 0c0 3.9-3.5 4.7-3.5 7v.7H9Z M10 21h4 M12 17v-5l2-2m-2 2-2-2',
+  copy:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2',
+  check:'m5 12 5 5 9-10',
+  tick:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M8 12l2.7 2.7 5.4-5.4',
+  translate:'M2 5h12m-6 0V2M5 8c.8 3 3 5.5 6 7 M12 5c-1 6-5 10-9 12 M12 21l5-12 5 12M14 17h6',
+  code:'m7 6-6 6 6 6M17 6l6 6-6 6m-3-15-4 18',
+  globe:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M2.5 12h19M12 2.5c-6 4-6 15 0 19 6-4 6-15 0-19Z'
+};
+const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[key]+'"/></svg>';
+all('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
+const element = (tag, content, className) => {
+  const el = document.createElement(tag);
+  if (content != null) el.textContent = content;
+  if (className) el.className = className;
+  return el;
+};
+function button(label, callback, className) {
+  const b = element('button', label, className);
+  b.onclick = callback;
+  return b;
+}
+
+const levels = [
+  { name:'轻量', code:'low', color:'#b1e7d7', desc:'简单问答、翻译和局部修改。', guide:'直接给出所需结果，核对后停止，不延伸到无关背景。' },
+  { name:'标准', code:'medium', color:'#5ec9ab', desc:'日常分析、常规编程和分步任务。', guide:'按必要步骤完成，简要说明关键依据并核对结果。' },
+  { name:'深度', code:'high', color:'#109a7b', desc:'多因素分析、复杂排查或严谨推导。', guide:'拆分关键问题，区分事实和假设，给出可复核的依据与验证方法。' },
+  { name:'极高', code:'xhigh', color:'#075649', desc:'多系统耦合，且需同时满足多项严格条件的难题。', guide:'分阶段比较可行方案，重点检验关键假设、反例和失败路径。给出取舍与验收条件。' }
+];
+const examples = [
+  ['translate','英文翻译','question','把“明天下午三点开项目会，请准时参加”翻译成英文，语气自然。'],
+  ['code','编写数据处理脚本','question','用 Python 写一个脚本，合并文件夹里的 CSV 文件，按邮箱去重并保留最新记录。'],
+  ['layers','排查重复扣款','question','排查电商系统中偶发的重复扣款问题。需要分析订单服务、支付回调和消息队列之间的时序，找出并发下的根因，给出修复方案和回归测试用例。'],
+  ['globe','跨地域数据库迁移','project','设计跨地域的分布式数据库在线迁移方案。涉及 12 个微服务，要求零停机、数据强一致，需证明切换过程的正确性，分析网络分区与并发写入风险，给出灰度、回滚和故障演练方案。'],
+  ['help','需求不明确的项目','project','帮我优化一下这个项目。'],
+  ['history','查证最新信息','question','今天人民币兑美元的汇率是多少？请注明数据来源和更新时间。']
+];
+const statuses = { ready:'可直接开始', verify:'需要核验', clarify:'先补充信息' };
+const priorities = {speed:'速度优先', balanced:'均衡', quality:'质量优先'};
+function stopRule(data) {
+  if (data.status === 'clarify') return '先用轻量档澄清需求。等目标和材料齐全后，再评估正式任务。';
+  if (data.signals.some(s => ['时效信息','需要来源'].includes(s))) return '如果找不到可靠来源，就注明无法核实。不要反复推演缺失的事实。';
+  return [
+    '完成指定操作并核对一次即可。只有出现新的限制或需要比较方案时，再考虑标准档。',
+    '示例和验收条件都通过后即可停止。若问题仍可复现，带上失败证据再用深度档排查。',
+    '关键结论有证据、验证通过后即可停止。只有多项约束仍然冲突时，才考虑极高档。',
+    '只在关键决策和冲突验证环节使用极高档，资料整理和结果汇总可回到标准档。'
+  ][data.level - 1];
+}
+const empty = scope => ({scope, text:'', options:{}, priority:'balanced', context:null, sample:false});
+const drafts = { question:empty('question'), project:empty('project') };
+let state = drafts.question;
+let result = null;
+let scanId = 0, scanning = false, timer;
+const task = $('task'), modal = $('modal'), modalBody = $('modalBody');
+const past = [];
+
+function toast(message) {
+  $('toast').textContent = message;
+  $('toast').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => { $('toast').hidden = true; }, 2400);
+}
+
+// Four equally spaced bands represent discrete effort settings, not probabilities.
+function drawDial() {
+  const point = (a, r) => {
+    const rad = a * Math.PI / 180;
+    return (160 - r * Math.cos(rad)).toFixed(3) + ' ' + (159 - r * Math.sin(rad)).toFixed(3);
+  };
+  let marks = '';
+  levels.forEach(({name, color, desc}, i) => {
+    const a = i * 45 + 1, b = (i+1) * 45 - 1;
+    marks += '<path class="band" fill="' + color + '" d="M'+point(a,145)+' A145 145 0 0 1 '+point(b,145)+' L'+point(b,119)+' A119 119 0 0 0 '+point(a,119)+'Z" stroke="'+color+'" stroke-linejoin="round" stroke-width="2.4"/>';
+    const label = element('span');
+    label.title = desc;
+    const square = element('b');
+    square.style.backgroundColor = color;
+    label.append(square, name);
+    $('legend').append(label);
+  });
+  for (let i=0;i<=48;i++) {
+    const major = i % 6 === 0;
+    marks += '<path d="M'+point(i*3.75,110)+' L'+point(i*3.75,major?100:105)+'" stroke="'+(major?'#92aba5':'#c3d1cd')+'" stroke-width="'+(major?'1.65':'1.15')+'" stroke-linecap="round"/>';
+  }
+  marks += '<g id="knob"><circle cx="28" cy="159" r="14" fill="#144139" opacity=".14"/><circle cx="28" cy="159" r="11.5" fill="#173c36" stroke="white" stroke-width="4.5"/></g>';
+  $('meter').innerHTML = marks;
+  for (const label of ['推理难度','约束数量','依赖范围','出错影响']) {
+    const row = element('div',null,'dimension');
+    const track = element('div',null,'track');
+    track.append(element('div',null,'fill'));
+    row.append(element('span',label),track,element('span','—'));
+    $('dimensions').append(row);
+  }
+}
+function renderResult(data) {
+  result = data;
+  const index = data ? data.level - 1 : -1;
+  const level = levels[index];
+  const preliminary = data?.status === 'clarify';
+  $('result').classList.toggle('pending', !data);
+  $('detailsButton').hidden = !data;
+  $('levelName').textContent = level?.name ?? '待评估';
+  $('levelCode').textContent = level ? (preliminary?'预估 · ':'') + level.code.toUpperCase() : '等待开始';
+  $('headline').textContent = data?.headline ?? '填写任务描述后，点击“开始评估”。';
+  all('.band').forEach((path, i) => {
+    path.style.fill = path.style.stroke = data ? levels[i].color : '#e1ebe9';
+  });
+  all('.legend span').forEach((el, i) => el.classList.toggle('selected',i === index));
+  $('knob').style.visibility = data ? 'visible' : 'hidden';
+  $('knob').style.transform = 'rotate('+(data ? index * 45 + 22.5 : 0)+'deg)';
+  all('.dimension').forEach((row,i) => {
+    const d = data?.dimensions[i];
+    row.title = d?.note ?? '';
+    if (d) row.firstElementChild.textContent = d.label;
+    const bar = row.querySelector('.fill');
+    bar.style.width = (d?.value ?? 0) + '%';
+    const band = d?.value < 25 ? 0 : d?.value < 50 ? 1 : d?.value < 75 ? 2 : 3;
+    bar.style.backgroundColor = ['#84cebb','#57bda4','#2aa488','#13896f'][band];
+    row.lastElementChild.textContent = d ? ['低','较低','中等','高'][band] : '—';
+  });
+  $('advice').hidden = !data;
+  if (!data) return;
+  $('status').textContent = statuses[data.status];
+  $('status').dataset.status = data.status;
+  $('budget').textContent = stopRule(data);
+  $('checks').replaceChildren();
+  for (const check of data.checks) {
+    const item = element('div',null,'check');
+    item.innerHTML = icon('tick');
+    item.append(element('span',check));
+    $('checks').append(item);
+  }
+  const phases = $('phases');
+  phases.hidden = state.scope !== 'project' || preliminary;
+  phases.replaceChildren();
+  if (!phases.hidden) {
+    // Allocate the main budget to the core problem only.
+    const review = data.status === 'verify' ? Math.max(2, Math.min(3, data.level)) : Math.min(2, data.level);
+    for (const [name, rank] of [['梳理需求',Math.min(2,data.level)],['核心任务',data.level],['结果复核',review]]) {
+      const item = element('span',name);
+      item.append(element('strong', levels[rank - 1].name));
+      phases.append(item);
+    }
+  }
+}
+
+// Drafts and history stay in memory. A scan stores counts only, never File objects.
+function counter() {
+  $('sampleNote').textContent = state.sample ? '示例任务' : '';
+  $('counter').textContent = task.value.length.toLocaleString('zh-CN') + ' / 24,000';
+  $('clearButton').disabled = !task.value;
+  $('fieldError').hidden = true;
+}
+function fieldError(text) {
+  $('fieldError').textContent = text;
+  $('fieldError').hidden = false;
+}
+function renderContext() {
+  const ctx = state.context;
+  $('projectSection').hidden = state.scope !== 'project';
+  $('chooseFolder').hidden = !!ctx || scanning;
+  $('scanBox').hidden = !ctx && !scanning;
+  $('runButton').disabled = scanning;
+  $('scanName').textContent = ctx?.name ?? '正在本机分析…';
+  $('scanDetails').textContent = ctx
+    ? [ctx.summary, ctx.languages.slice(0,4).join(' / '), ctx.truncated ? '仅统计前 50,000 个条目' : ''].filter(Boolean).join(' · ')
+    : '';
+}
+function setControls() {
+  all('[data-scope]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scope === state.scope));
+  all('[data-priority]').forEach(b => b.setAttribute('aria-pressed', b.dataset.priority === state.priority));
+  all('[data-flag]').forEach(b => {
+    const on = !!state.options[b.dataset.flag];
+    b.setAttribute('aria-pressed', on);
+    b.dataset.glyph ??= b.querySelector('svg').outerHTML;
+    b.querySelector('svg').outerHTML = on ? icon('check') : b.dataset.glyph;
+  });
+}
+function switchDraft(next, assessed = false) {
+  scanId++;
+  $('files').value = '';
+  scanning = false;
+  state = next;
+  drafts[next.scope] = state;
+  task.value = next.text;
+  task.scrollTop = 0;
+  $('taskLabel').textContent = next.scope === 'question' ? '任务描述' : '项目目标与本次任务';
+  task.placeholder = next.scope === 'question' ? '输入你想让 AI 完成的任务，可以补充目标、限制和验收标准…'
+    : '说明项目背景、这次要做的改动和限制。非代码项目也可以直接描述…';
+  counter();
+  setControls();
+  renderContext();
+  if (assessed || state.assessed) evaluate(false);
+  else renderResult(null);
+}
+function invalidate() {
+  state.assessed = false;
+  if (result) renderResult(null);
+}
+function newTask() {
+  drafts.question = empty('question');
+  drafts.project = empty('project');
+  switchDraft(drafts.question);
+  task.focus();
+}
+function evaluate(explicit = true) {
+  if (scanning) return;
+  if (!state.text.trim() && !state.context) {
+    task.focus();
+    fieldError(state.scope === 'question' ? '请先输入任务描述，或从右上方选择一个示例。' : '请描述本次任务，或选择含源码的项目文件夹。');
+    return;
+  }
+  state.assessed = true;
+  const data = window.ReasoningEngine.analyze(state);
+  renderResult(data);
+  if (explicit) {
+    const snapshot = {...state, options:{...state.options}};
+    const signature = JSON.stringify(snapshot);
+    const prior = past.findIndex(entry => entry.signature === signature);
+    if (prior >= 0) past.splice(prior,1);
+    past.unshift({snapshot, signature, level:data.level, time:new Date(), preliminary:data.status==='clarify'});
+    past.length = Math.min(20, past.length);
+    if (matchMedia('(max-width:900px)').matches) {
+      $('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+    } else {
+      toast((data.status === 'clarify' ? '初步建议' : '建议') + levels[data.level-1].name + '推理 · ' + statuses[data.status]);
+    }
+  }
+}
+$('runButton').onclick = () => evaluate();
+$('clearButton').onclick = () => {
+  task.value = state.text = '';
+  state.sample = false;
+  counter();
+  invalidate();
+  task.focus();
+};
+$('newButton').onclick = newTask;
+task.oninput = () => {
+  state.text = task.value;
+  state.sample = false;
+  counter();
+  invalidate();
+};
+// Make the demonstration prompt easy to replace in a single paste.
+task.onfocus = () => { if (state.sample) task.select(); };
+task.addEventListener('paste', event => {
+  const text = event.clipboardData?.getData('text/plain');
+  if (text && task.value.length - task.selectionEnd + task.selectionStart + text.length > task.maxLength) {
+    event.preventDefault();
+    fieldError('粘贴后超过 24,000 字符，已保留现有内容。请精简后重试。');
+  }
+});
+all('[data-scope]').forEach(b => {
+  b.onclick = () => { if (b.dataset.scope !== state.scope) switchDraft(drafts[b.dataset.scope]); };
+});
+all('[data-flag],[data-priority]').forEach(b => {
+  b.onclick = () => {
+    const flag = b.dataset.flag;
+    if (flag) state.options[flag] = !state.options[flag];
+    else state.priority = b.dataset.priority;
+    setControls();
+    if (result) evaluate(false);
+  };
+});
+$('chooseFolder').onclick = () => $('files').click();
+$('removeFolder').onclick = () => {
+  scanId++;
+  scanning = false;
+  state.context = null;
+  $('files').value = '';
+  renderContext();
+  invalidate();
+};
+$('files').onchange = async event => {
+  const selection = event.target.files;
+  if (!selection.length || state.scope !== 'project') return;
+  // Keep a bounded snapshot. Clearing a live FileList releases browser access
+  // to unused files without interfering with in-flight reads in this job.
+  const selected = Array.prototype.slice.call(selection, 0, window.ProjectScanner.MAX_ENTRIES);
+  selected.length = selection.length;
+  event.target.value = '';
+  const job = ++scanId;
+  $('fieldError').hidden = true;
+  scanning = true;
+  renderContext();
+  invalidate();
+  try {
+    const summary = await window.ProjectScanner.scan(selected, n => {
+      if (job === scanId) $('scanDetails').textContent = Math.round(n*100) + '%';
+    });
+    if (job !== scanId) return;
+    if (!summary.files) fieldError('没有识别到源码。可更换目录，或直接按上方的项目描述评估。');
+    else state.context = summary;
+  } catch (_) {
+    if (job === scanId) fieldError('目录读取失败。请尝试较小的目录，或直接填写项目描述。');
+  } finally {
+    if (job === scanId) {
+      $('files').value = '';
+      scanning = false;
+      renderContext();
+    }
+  }
+};
+function showExample(i) {
+  const [,,scope,text] = examples[i];
+  switchDraft({...empty(scope), text, sample:true}, true);
+}
+function menu(show) {
+  $('exampleMenu').hidden = !show;
+  $('exampleButton').setAttribute('aria-expanded',show);
+}
+examples.forEach(([glyph,label], i) => {
+  const b = button(label, () => { menu(false); showExample(i); $('exampleButton').focus(); });
+  b.insertAdjacentHTML('afterbegin',icon(glyph));
+  $('exampleMenu').append(b);
+});
+$('exampleButton').onclick = () => menu($('exampleMenu').hidden);
+document.addEventListener('click', ev => { if (!ev.target.closest('.menu-wrap')) menu(false); });
+document.addEventListener('focusin', ev => { if (!ev.target.closest('.menu-wrap')) menu(false); });
+document.addEventListener('keydown', ev => {
+  if (modal.open || ev.isComposing) return;
+  if (ev.key === 'Escape' && !$('exampleMenu').hidden) { menu(false); $('exampleButton').focus(); }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); evaluate(); }
+});
+if (/Mac/.test(navigator.platform)) document.querySelector('kbd').textContent = '⌘ ↵';
+
+function openDialog(title, nodes, buttons = []) {
+  $('modalTitle').textContent = title;
+  modalBody.replaceChildren(...nodes);
+  $('modalButtons').replaceChildren(...buttons);
+  $('modalButtons').hidden = !buttons.length;
+  if (!modal.open) modal.showModal();
+  modalBody.scrollTop = 0;
+}
+$('closeDialog').onclick = () => modal.close();
+modal.onclick = ev => {
+  if (ev.target !== modal) return;
+  const r = modal.getBoundingClientRect();
+  if (ev.clientX < r.left || ev.clientY < r.top || ev.clientX > r.right || ev.clientY > r.bottom) modal.close();
+};
+
+function list(entries) {
+  const ul = element('ul');
+  for (const entry of entries) ul.append(element('li',entry));
+  return ul;
+}
+const title = t => element('h3',t);
+const para = t => element('p',t);
+const privacy = () => [
+  title('离线分析'),
+  para('评估只在本机执行，不调用大模型，也不会把输入或文件发到服务器。推理档位需要你在所用的模型中选择。'),
+  title('项目文件'),
+  para('选择文件夹时，浏览器可能显示“上传”确认框。这会授权本地页面读取所选文件。工具按文件路径识别语言、测试和模块，并读取部分源码统计非空行，不能确认代码逻辑或测试是否通过。'),
+  para('按路径跳过常见依赖、隐藏目录和疑似凭据文件。最多检查 50,000 个条目，读取 512 个源码文件，每个不超过 512 KiB，累计不超过 12 MiB。抽样时只报告实际读到的行数。'),
+  title('评估历史'),
+  para('仅在当前页面内存中保留最近 20 条手动评估的任务、选项和目录统计。不会保留项目文件内容。刷新或关闭页面即可清空。复制的内容会进入系统剪贴板。')
+];
+$('privacyButton').onclick = () => openDialog('本地运行与隐私',privacy());
+function rules() {
+  return [
+    title('四个维度如何影响结果'),
+    para('推理难度占 42%，约束数量占 24%，依赖范围占 20%，出错影响占 14%。按任务意图识别所需操作，重复词语不会重复加分。目录规模只辅助判断依赖范围。'),
+    para('速度优先减 6 分，质量优先加 6 分，均衡不调整。简单任务限制上限，高影响或复杂任务保留最低档位。极高只用于多项难点叠加的任务。'),
+    para('最终推荐分低于 25 为轻量，25–49 为标准，50–79 为深度，80 以上为极高。分值是规则估计，无法预测正确率、算力消耗或幻觉概率。')
+  ];
+}
+$('guideButton').onclick = () => {
+  const bands = levels.map(l => {
+    const line = element('div',null,'level-line');
+    line.append(element('b',l.name + ' · ' + l.code),element('span',l.desc));
+    return line;
+  });
+  openDialog('使用指南',[
+    title('先评估具体任务'),
+    para('用自己的描述替换示例，写明要做什么、有哪些限制、怎样算完成。项目可直接填写背景，也可选择代码文件夹。点击“开始评估”或按 Ctrl + Enter，修改补充条件或偏好可即时对比。'),
+    title('选择推理档位'), ...bands,
+    para('英文档位是本工具的参考映射。使用时请核对模型支持的选项。先用够用的档位，只有在验证失败、出现矛盾或新约束时才考虑升级。'),
+    title('如何减少无依据的回答'),
+    para('显示“先补充信息”时，档位只是初步估计。先澄清问题，补齐材料再评估。显示“需要核验”时，应查证来源或做实际测试，增加推理量无法弥补证据缺口。'),
+    ...rules(), ...privacy()
+  ]);
+};
+$('metricHelp').onclick = () => openDialog('复杂度分析方法',rules());
+$('detailsButton').onclick = () => {
+  if (!result) return;
+  const level = levels[result.level-1], box = element('div',null,'rule-summary');
+  const label = result.status==='clarify'?'初步估计为':'建议使用';
+  box.append(element('b',label+level.name+'推理 · '+result.score+' 分'),priorities[state.priority]+' · '+statuses[result.status]);
+  const items = [box, title('判断依据'), list(result.reasons),
+    title('分项信号'),list(result.dimensions.map(d => d.label+'（'+d.value+'/100）'+d.note+'。'))];
+  if (state.context) items.push(title('项目统计'),para(state.context.summary+'。模块数按清单和目录估算。未验证实际依赖或测试结果。'));
+  openDialog('评估依据', [...items,...rules()]);
+};
+
+function historyDialog() {
+  const nodes = [para(past.length ? '点击记录恢复任务和当时的选项。当前页面最多保留 20 条，刷新后清空。' : '还没有评估记录。点击“开始评估”后，任务会保留在这里，直到刷新或关闭页面。')];
+  for (const {snapshot, level, time, preliminary} of past) {
+    const b = button('', () => {
+      switchDraft({...snapshot, options:{...snapshot.options}}, true);
+      modal.close();
+    }, 'history-item');
+    const content = element('div');
+    content.append(para(snapshot.text.trim() || snapshot.context?.name), element('small',[
+      snapshot.scope === 'question' ? '单个问题' : '项目评估', priorities[snapshot.priority], time.toLocaleTimeString('zh-CN',{hour12:false})].join(' · ')));
+    b.append(content, element('strong',(preliminary?'预估 · ':'')+levels[level-1].name));
+    nodes.push(b);
+  }
+  const clear = button('清空记录', () => {
+    openDialog('清空评估历史', [para('确认删除当前页面的全部评估记录？当前任务仍会保留。')], [
+      button('返回',historyDialog,'secondary'),button('确认清空',() => { past.length=0; historyDialog(); },'primary')
+    ]);
+  }, 'secondary');
+  openDialog('评估历史', nodes, past.length ? [clear] : []);
+}
+$('historyButton').onclick = historyDialog;
+
+function makePrompt() {
+  const level = levels[result.level-1];
+  const inputs = [state.text.trim() || '我想处理一个本地代码项目，尚未明确具体任务。'];
+  if (state.context) inputs.push('项目概况（仅统计）\n'+state.context.summary+'。主要语言为 '+state.context.languages.slice(0,4).join('、')+'。尚未附上源码。');
+  if (result.status === 'clarify') {
+    const missing = result.checks[0].includes('原文') ? '需要我提供的原文、文件或最小示例' : '尚不明确的目标、限制或完成标准';
+    inputs.push('请先指出'+missing+'。仅向我追问影响结论的关键问题，最多三项。材料不足时请等待我补充，不要自行假定。');
+  } else {
+    const notes = [level.guide];
+    if (result.level !== 1 || result.status === 'verify') notes.push(...result.checks);
+    if (result.status === 'verify') notes.push('无法核实的结论请标明不确定性。不要编造引用、数据或未执行的测试结果。');
+    if (state.options.missingInfo || state.context) notes.push('如缺少必要的文件或输入，请先向我索取。');
+    inputs.push(notes.join('\n'));
+  }
+  return inputs.join('\n\n');
+}
+$('promptButton').onclick = () => {
+  if (!result) return;
+  const text = element('textarea');
+  text.id = 'promptText';
+  text.setAttribute('aria-label','可编辑的执行提示词');
+  text.value = makePrompt();
+  const meta = element('p', result.status==='clarify'
+    ? '先发送以下问题补齐信息，再重新评估档位。'
+    : '建议在模型中手动选择'+levels[result.level-1].name+'档。可编辑以下文字后复制。', 'prompt-meta');
+  const copy = button('复制提示词', async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text.value);
+      ok = true;
+    } catch (_) {
+      text.focus(); text.select();
+      try { ok = document.execCommand('copy'); } catch (_) { /* Manual copy remains available. */ }
+    }
+    if (ok) {
+      modal.close();
+      toast('提示词已复制');
+    } else {
+      meta.textContent = '浏览器限制了自动复制。已选中文字，请按 Ctrl + C 或长按复制。';
+    }
+  },'primary');
+  text.oninput = () => { copy.disabled = !text.value.trim(); };
+  openDialog('执行提示词',[meta,text],[button('关闭',()=>modal.close(),'secondary'),copy]);
+};
+drawDial();
+showExample(2);
+})();
+
+</script>
+</body>
+</html>

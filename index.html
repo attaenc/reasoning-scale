@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087d67">
+  <title>推理刻度 · 推理强度评估</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-content">
+      <div class="brand"><img width="35" height="35" alt="" src="logo.svg">推理刻度</div>
+      <div class="header-tools">
+        <button class="local" id="privacyButton"><i data-icon="shield"></i>本地运行</button>
+        <span class="separator"></span>
+        <button id="historyButton"><i data-icon="history"></i>评估历史</button>
+        <button id="guideButton"><i data-icon="help"></i>使用指南</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>推理强度评估</h1>
+        <p>根据任务复杂度选择合适的推理档位，减少不必要的推演。</p>
+      </div>
+      <button class="secondary" id="newButton"><i data-icon="plus"></i>新建评估</button>
+    </div>
+    <div class="columns">
+      <section class="card input-card" aria-label="评估设置">
+        <div class="card-head">
+          <div class="tabs" role="group" aria-label="评估对象">
+            <button data-scope="question" aria-pressed="true"><i data-icon="message"></i>单个问题</button>
+            <button data-scope="project" aria-pressed="false"><i data-icon="folder"></i>项目评估</button>
+          </div>
+          <div class="menu-wrap">
+            <button id="exampleButton" aria-expanded="false" aria-controls="exampleMenu"><i data-icon="dice"></i>试试示例<i data-icon="down"></i></button>
+            <div class="menu" id="exampleMenu" hidden></div>
+          </div>
+        </div>
+        <div class="input-body">
+          <div class="task-group">
+            <div class="field-top">
+              <label for="task" id="taskLabel">任务描述</label>
+              <button id="clearButton"><i data-icon="trash"></i>清空</button>
+            </div>
+            <div class="textarea-wrap">
+              <textarea id="task" maxlength="24000" aria-describedby="fieldError" spellcheck="false" placeholder="输入你想让 AI 完成的任务，可以补充目标、限制和验收标准…"></textarea>
+              <div class="text-bottom"><span id="sampleNote">示例任务</span><span id="counter"></span></div>
+            </div>
+            <div id="fieldError" role="alert" hidden></div>
+            <div id="projectSection" hidden>
+              <input type="file" id="files" webkitdirectory multiple hidden>
+              <button id="chooseFolder"><i data-icon="folderPlus"></i><span>选择本地项目文件夹<small>选填，仅读取源码做本地统计</small></span></button>
+              <div class="scan-status" id="scanBox" hidden>
+                <i data-icon="folder"></i>
+                <div><strong id="scanName"></strong><p id="scanDetails"></p></div>
+                <button id="removeFolder" aria-label="移除文件夹"><i data-icon="close"></i></button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="field-top"><span>补充条件<small>可多选</small></span></div>
+            <div class="chips" role="group" aria-label="补充条件">
+              <button data-flag="crossSystem" aria-pressed="false" title="需要联合多个服务、系统或专业模块"><i data-icon="layers"></i>跨系统</button>
+              <button data-flag="strict" aria-pressed="false" title="多个必须同时满足的约束或验收条件"><i data-icon="sliders"></i>严格约束</button>
+              <button data-flag="highImpact" aria-pressed="false" title="错误可能带来重大损失，或难以撤销"><i data-icon="alert"></i>出错代价高</button>
+              <button data-flag="missingInfo" aria-pressed="false" title="缺少影响判断的材料，需要先澄清"><i data-icon="help"></i>信息不足</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-top"><span>评估偏好</span></div>
+            <div class="segmented" role="group" aria-label="评估偏好">
+              <button data-priority="speed" aria-pressed="false"><i data-icon="bolt"></i>速度优先</button>
+              <button data-priority="balanced" aria-pressed="true"><i data-icon="scale"></i>均衡</button>
+              <button data-priority="quality" aria-pressed="false"><i data-icon="target"></i>质量优先</button>
+            </div>
+          </div>
+          <button class="primary run" id="runButton"><i data-icon="gauge"></i>开始评估<kbd>Ctrl ↵</kbd></button>
+        </div>
+      </section>
+      <section class="card result-card" id="result" aria-label="评估结果">
+        <div class="card-head">
+          <h2><i data-icon="chart"></i>评估结果</h2>
+          <button class="subtle" id="detailsButton">查看依据<i data-icon="right"></i></button>
+        </div>
+        <div class="result-inner">
+          <div class="gauge-block">
+            <div class="dial">
+              <svg viewBox="0 0 320 174" id="meter" aria-hidden="true"></svg>
+              <div class="dial-text" role="status"><strong id="levelName"></strong><span id="levelCode"></span></div>
+            </div>
+            <div class="legend" id="legend"></div>
+            <p class="headline" id="headline"></p>
+          </div>
+          <div class="metrics">
+            <div class="metric-title"><h3>复杂度分析</h3><button class="icon-button" id="metricHelp" aria-label="查看复杂度分析方法"><i data-icon="info"></i></button></div>
+            <div id="dimensions"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="card advice" id="advice" hidden>
+      <div class="advice-top">
+        <h2><i data-icon="light"></i>执行建议</h2><span id="status"></span>
+        <button class="secondary" id="promptButton"><i data-icon="copy"></i>查看并复制提示词</button>
+      </div>
+      <div id="checks"></div>
+      <div class="phases" id="phases" hidden></div>
+      <div class="stop-rule"><i data-icon="gauge"></i><span id="budget"></span></div>
+    </section>
+    <footer>档位基于本地规则估算。请在所用模型中手动选择，重要结论仍需核验。</footer>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="dialog-top"><h2 id="modalTitle"></h2><button class="icon-button" aria-label="关闭" id="closeDialog"><i data-icon="close"></i></button></div>
+    <div class="dialog-body" id="modalBody"></div>
+    <div class="dialog-buttons" id="modalButtons" hidden></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script src="engine.js"></script>
+  <script src="project.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
